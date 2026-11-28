@@ -24,7 +24,6 @@ export default function BoutiquePage() {
 
   return (
     <div className="min-h-screen bg-black text-white font-sans">
-      {/* Navigation */}
       <header className="bg-black border-b border-stone-800 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
           <Link href="/" className="text-xl font-bold tracking-widest text-amber-500 uppercase">
@@ -42,7 +41,6 @@ export default function BoutiquePage() {
         </div>
       </header>
 
-      {/* Contenu */}
       <main className="max-w-6xl mx-auto px-6 py-16">
         <div className="mb-12">
           <h1 className="text-4xl font-serif text-amber-500 mb-4 tracking-wide">La Boutique</h1>
@@ -64,16 +62,11 @@ export default function BoutiquePage() {
                 ) : (
                   <div className="w-full h-64 bg-stone-900 flex items-center justify-center text-stone-600">Sans photo</div>
                 )}
-                
                 <div className="p-6 flex-grow">
                   <h2 className="font-bold text-xl text-white mb-1">{p.title}</h2>
                   <p className="text-amber-500 font-bold text-2xl mb-4">{(p.price_cents / 100).toFixed(2)} €</p>
                   <p className="text-sm text-stone-400 mb-6">Disponible : {p.stock} en stock</p>
-                  
-                  <button 
-                    onClick={() => alert(`Ajouté au panier : ${p.title}`)}
-                    className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition"
-                  >
+                  <button onClick={() => alert(`Ajouté au panier : ${p.title}`)} className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition">
                     Ajouter au panier
                   </button>
                 </div>
