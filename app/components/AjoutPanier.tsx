@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { ajouterAuPanier, SourceProduit } from "../../lib/panier";
+
+type Props = {
+  source: SourceProduit;
+  produit: {
+    id: string | number;
+    title: string;
+    price_cents: number;
+    image_url?: string | null;
+    stock?: number | null;
+    seller_id?: string | null;
+    variantes?: string[] | null;
+  };
+  compact?: boolean;
+};
+
+/** Choix de la variante (S, M, L…) + bouton « Ajouter au panier ». */
+export default function AjoutPanier({ source, produit, compact }: Props) {
+  const variantes = (produit.variantes || []).filter((v) => v && v.trim() !== "");
+  const [choix, setChoix] = useState<string>(variantes.length === 1 ? variantes[0] : "");
+  const [retour, setRetour] = useState<{ texte: string; ok: boolean } | null>(null);
+
+  const stock = typeof produit.stock === "number" ? produit.stock : null;
+  const epuise = stock !== null && stock <= 0;
+  const doitChoisir = variantes.length > 0 && !choix;
+
+  const ajouter = () => {
+    if (doitChoisir || epuise) return;
+    const ok = ajouterAuPanier({
+      id: String(produit.id),
+      source,
+      title: produit.title,
+      price_cents: produit.price_cents,
+      image_url: produit.image_url || "",
+      variante: choix,
+      seller_id: produit.seller_id || null,
+      stock_max: stock,
+    });
+    setRetour(
+      ok
+        ? { texte: "Ajouté au panier ✓", ok: true }
+        : { texte: "Stock maximum atteint", ok: false }
+    );
+    setTimeout(() => setRetour(null), 2200);
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {variantes.length > 0 && (
+        <div>
+          <p className="text-xs text-stone-500 mb-2 uppercase tracking-wider">Option</p>
+          <div className="flex flex-wrap gap-2">
+            {variantes.map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setChoix(v)}
+                aria-pressed={choix === v}
+                className={`puce ${compact ? "px-3 py-1.5 text-xs" : ""} ${choix === v ? "puce-active" : ""}`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={ajouter}
+        disabled={doitChoisir || epuise}
+        className={`btn-or w-full ${compact ? "py-2.5 text-sm" : ""}`}
+      >
+        {epuise ? "Épuisé" : doitChoisir ? "Choisissez une option" : "Ajouter au panier"}
+      </button>
+
+      <p
+        role="status"
+        className={`text-sm h-5 ${retour ? (retour.ok ? "text-emerald-400" : "text-red-400") : ""}`}
+      >
+        {retour?.texte}
+      </p>
+    </div>
+  );
+}

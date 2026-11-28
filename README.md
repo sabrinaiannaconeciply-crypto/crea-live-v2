@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Avenue des Créateurs
 
-## Getting Started
+Plateforme de vente pour petits créateurs : boutique classique + vidéos shoppables.
+Next.js (App Router) · Tailwind · Supabase · Stripe · hébergé sur Vercel.
 
-First, run the development server:
+## Plan du site
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun run dev
-```
+| Page | Rôle |
+|---|---|
+| `/` | Accueil : bannière, dernières vidéos, appel aux créateurs |
+| `/boutique` | Tous les articles publiés (table `articles`) + recherche |
+| `/live` | Toutes les vidéos shoppables (table `live_stock`) + filtre par catégorie |
+| `/createur/[id]` | Page publique d'un créateur : logo, présentation, ses vidéos et articles |
+| `/panier` | Panier (localStorage), quantités, paiement Stripe |
+| `/inscription` | Création de compte « J'achète » ou « Je vends » (`?role=vendeur`) |
+| `/connexion` | Connexion + mot de passe oublié |
+| `/profil` | Infos personnelles privées, mot de passe, « Devenir créateur » |
+| `/vendeur` | Espace créateur : parcours d'ouverture, articles (15 max), vidéos, ventes, vitrine |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Mise en route (une seule fois)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Supabase > SQL Editor** : coller tout `supabase/schema.sql` et cliquer *Run*.
+   Cela crée les profils, les boutiques, les commandes et la sécurité (chaque vendeur ne gère que ses produits).
+2. **Supabase > Authentication > URL Configuration** : mettre l'adresse Vercel du site dans *Site URL*.
+3. **Paiement (plus tard)** : sur Vercel > Settings > Environment Variables, ajouter
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` et `SUPABASE_SERVICE_ROLE_KEY`.
+   Sans ces clés, le panier fonctionne mais le bouton de paiement affiche « paiement pas encore activé ».
+   Webhook Stripe à créer vers `https://VOTRE-SITE/api/webhook` (événement `checkout.session.completed`).
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Modifier le design
 
-## Learn More
+Toutes les couleurs et boutons sont dans `app/globals.css` (classes `btn-or`, `carte`, `champ`…).
+Le menu et le pied de page sont dans `app/components/Header.tsx` et `Footer.tsx` : ils s'affichent sur toutes les pages.
 
-To learn more about Next.js, take a look at the following resources:
+## Bannière de l'accueil
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Supabase > Storage > `products` > *Upload* votre image Canva > clic droit *Copy URL*,
+puis collez le lien dans `BANNIERE_URL` en haut de `app/page.tsx`.

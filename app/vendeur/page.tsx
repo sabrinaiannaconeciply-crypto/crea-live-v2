@@ -1,46 +1,182 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
+import { chargerProfil, chargerBoutique, Boutique, Profil } from "../../lib/compte";
+import Parcours, { Onglet } from "./_components/Parcours";
+import FicheBoutique from "./_components/FicheBoutique";
+import MesArticles from "./_components/MesArticles";
+import MesVideos from "./_components/MesVideos";
+import MesVentes from "./_components/MesVentes";
 
 export default function VendeurPage() {
-  return (
-    <div className="min-h-screen bg-black text-white font-sans">
-      <header className="bg-black border-b border-stone-800 sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold tracking-widest text-amber-500 uppercase">
-            Avenue des <span className="text-white">Créateurs</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
-            <Link href="/" className="text-stone-300 hover:text-amber-400 transition">Accueil</Link>
-            <Link href="/boutique" className="text-stone-300 hover:text-amber-400 transition">Boutique</Link>
-            <Link href="/vendeur" className="text-amber-500 font-bold">Espace Vendeur</Link>
-            <Link href="/live" className="text-stone-300 hover:text-amber-400 transition">Espace Vidéo</Link>
-            <Link href="/connexion" className="border border-amber-500 text-amber-500 px-5 py-2 rounded-full hover:bg-amber-500 hover:text-black transition">
-              Connexion
-            </Link>
-          </nav>
-        </div>
-      </header>
+  const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [profil, setProfil] = useState<Profil | null>(null);
+  const [boutique, setBoutique] = useState<Boutique | null>(null);
+  const [articles, setArticles] = useState<any[]>([]);
+  const [videos, setVideos] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [onglet, setOnglet] = useState<Onglet>("articles");
 
-      <main className="max-w-4xl mx-auto px-6 py-16">
-        <h1 className="text-4xl font-serif text-amber-500 mb-8">Espace Vendeur</h1>
-        <div className="bg-stone-950 p-8 rounded-2xl border border-stone-800">
-          <p className="text-stone-400 mb-6">Bienvenue dans votre espace de gestion. Ici, vous pourrez bientôt ajouter vos produits et suivre vos ventes.</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-stone-900 p-6 rounded-xl border border-stone-800">
-              <h2 className="text-lg font-bold text-white mb-2">Mes Articles</h2>
-              <p className="text-stone-400 text-sm mb-4">Gérez votre catalogue de 15 articles.</p>
-              <button className="bg-amber-500 text-black font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition">Voir mes articles</button>
+  // Pour « Devenir créateur »
+  const [nomBoutique, setNomBoutique] = useState("");
+  const [activation, setActivation] = useState(false);
+  const [erreur, setErreur] = useState("");
+
+  const chargerProduits = useCallback(async (uid: string) => {
+    const [a, v] = await Promise.all([
+      supabase.from("articles").select("*").eq("seller_id", uid).order("created_at", { ascending: false }),
+      supabase.from("live_stock").select("*").eq("seller_id", uid).order("created_at", { ascending: false }),
+    ]);
+    setArticles(a.data || []);
+    setVideos(v.data || []);
+  }, []);
+
+  const chargerTout = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      router.push("/connexion?redirect=/vendeur");
+      return;
+    }
+    setUserId(user.id);
+    const [p, b] = await Promise.all([chargerProfil(user), chargerBoutique(user.id)]);
+    setProfil(p);
+    setBoutique(b);
+    if (!b && user.user_metadata?.shop_name) setNomBoutique(user.user_metadata.shop_name);
+    if (p?.role === "vendeur") await chargerProduits(user.id);
+    setLoading(false);
+  }, [router, chargerProduits]);
+
+  useEffect(() => {
+    chargerTout();
+  }, [chargerTout]);
+
+  /** Transforme un compte acheteur en compte créateur. */
+  const devenirCreateur = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userId) return;
+    setErreur("");
+    if (nomBoutique.trim().length < 2) {
+      setErreur("Donnez un nom à votre boutique.");
+      return;
+    }
+    setActivation(true);
+    const { error: e1 } = await supabase.from("profiles").update({ role: "vendeur" }).eq("id", userId);
+    const { error: e2 } = e1
+      ? { error: e1 }
+      : await supabase.from("shops").upsert({ id: userId, name: nomBoutique.trim() }, { onConflict: "id" });
+    setActivation(false);
+    if (e2) {
+      setErreur("Activation impossible : " + e2.message);
+      return;
+    }
+    window.dispatchEvent(new Event("profilUpdate"));
+    setOnglet("boutique");
+    chargerTout();
+  };
+
+  if (loading) {
+    return <p className="text-stone-500 text-center py-24">Chargement de votre espace…</p>;
+  }
+
+  // ——— Compte acheteur, ou créateur sans boutique : écran d'activation ———
+  if (profil?.role !== "vendeur" || !boutique) {
+    return (
+      <main className="conteneur py-20 flex justify-center">
+        <form onSubmit={devenirCreateur} className="carte w-full max-w-lg p-8 md:p-10 space-y-5">
+          <p className="surtitre">Espace créateur</p>
+          <h1 className="font-serif text-4xl text-amber-500">Ouvrez votre boutique</h1>
+          <ul className="text-stone-400 space-y-2 text-sm">
+            <li>✦ Votre page créateur publique, avec logo et présentation</li>
+            <li>✦ Jusqu’à 15 articles en boutique</li>
+            <li>✦ Des vidéos shoppables en illimité</li>
+            <li>✦ Aucun abonnement : une petite commission par vente uniquement</li>
+          </ul>
+          {erreur && <div className="alerte-erreur">{erreur}</div>}
+          <div>
+            <label htmlFor="nomBoutique" className="label">Nom de votre boutique</label>
+            <input id="nomBoutique" type="text" maxLength={60} value={nomBoutique} onChange={(e) => setNomBoutique(e.target.value)} className="champ" placeholder="Ex. : Les Bougies de Léa" />
+          </div>
+          <button type="submit" disabled={activation} className="btn-or w-full">
+            {activation ? "Activation…" : "Activer mon espace créateur"}
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  const ONGLETS: { id: Onglet; label: string }[] = [
+    { id: "articles", label: `Boutique (${articles.length}/15)` },
+    { id: "videos", label: `Vidéos (${videos.length})` },
+    { id: "ventes", label: "Ventes" },
+    { id: "boutique", label: "Ma vitrine" },
+  ];
+
+  return (
+    <main className="conteneur py-14">
+      <div className="flex flex-wrap items-center justify-between gap-5 mb-10">
+        <div className="flex items-center gap-5">
+          {boutique.logo_url ? (
+            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-amber-500/50" />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-stone-900 border border-stone-700 flex items-center justify-center font-serif text-2xl text-amber-500">
+              {boutique.name.charAt(0).toUpperCase()}
             </div>
-            <div className="bg-stone-900 p-6 rounded-xl border border-stone-800">
-              <h2 className="text-lg font-bold text-white mb-2">Mes Ventes</h2>
-              <p className="text-stone-400 text-sm mb-4">Suivez vos commandes et vos revenus.</p>
-              <button className="bg-amber-500 text-black font-bold py-2 px-6 rounded-lg hover:bg-amber-400 transition">Voir mes ventes</button>
-            </div>
+          )}
+          <div>
+            <p className="surtitre">Espace créateur</p>
+            <h1 className="font-serif text-4xl text-amber-500">{boutique.name}</h1>
           </div>
         </div>
-      </main>
-    </div>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/createur/${userId}`} className="btn-contour py-2.5">Voir ma page publique</Link>
+          <Link href="/profil" className="btn-discret">Mon compte</Link>
+        </div>
+      </div>
+
+      <Parcours
+        boutique={boutique}
+        profil={profil}
+        nbArticles={articles.length}
+        nbVideos={videos.length}
+        onAller={setOnglet}
+      />
+
+      <div className="flex gap-1 border-b border-stone-800 mb-8 overflow-x-auto">
+        {ONGLETS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => setOnglet(o.id)}
+            className={`px-5 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition ${
+              onglet === o.id
+                ? "border-amber-500 text-amber-500"
+                : "border-transparent text-stone-400 hover:text-white"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+
+      {userId && onglet === "articles" && (
+        <MesArticles userId={userId} articles={articles} onChange={() => chargerProduits(userId)} />
+      )}
+      {userId && onglet === "videos" && (
+        <MesVideos userId={userId} videos={videos} onChange={() => chargerProduits(userId)} />
+      )}
+      {userId && onglet === "ventes" && <MesVentes userId={userId} />}
+      {userId && onglet === "boutique" && (
+        <FicheBoutique
+          key={boutique.id}
+          userId={userId}
+          boutique={boutique}
+          onSaved={async () => setBoutique(await chargerBoutique(userId))}
+        />
+      )}
+    </main>
   );
 }

@@ -1,77 +1,72 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { chargerNomsBoutiques } from "../../lib/compte";
+import CarteVideo from "../components/CarteVideo";
 
 export default function VideoPage() {
   const [products, setProducts] = useState<any[]>([]);
+  const [noms, setNoms] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [categorie, setCategorie] = useState("Toutes");
 
   useEffect(() => {
     const fetchProducts = async () => {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("live_stock")
         .select("*")
         .eq("status", "actif")
         .order("created_at", { ascending: false });
-
-      if (!error && data) setProducts(data);
+      const liste = data || [];
+      setProducts(liste);
+      setNoms(await chargerNomsBoutiques(liste.map((p: any) => p.seller_id)));
       setLoading(false);
     };
     fetchProducts();
   }, []);
 
+  const categories = ["Toutes"].concat(
+    Array.from(new Set(products.map((p) => p.categorie).filter(Boolean))) as string[]
+  );
+  const visibles =
+    categorie === "Toutes" ? products : products.filter((p) => p.categorie === categorie);
+
   return (
-    <div className="min-h-screen bg-black text-white font-sans">
-      <header className="bg-black border-b border-stone-800 sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold tracking-widest text-amber-500 uppercase">
-            Avenue des <span className="text-white">Créateurs</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
-            <Link href="/" className="text-stone-300 hover:text-amber-400 transition">Accueil</Link>
-            <Link href="/boutique" className="text-stone-300 hover:text-amber-400 transition">Boutique</Link>
-            <Link href="/vendeur" className="text-stone-300 hover:text-amber-400 transition">Espace Vendeur</Link>
-            <Link href="/live" className="text-amber-500 font-bold">Espace Vidéo</Link>
-            <Link href="/connexion" className="border border-amber-500 text-amber-500 px-5 py-2 rounded-full hover:bg-amber-500 hover:text-black transition">
-              Connexion
-            </Link>
-          </nav>
-        </div>
-      </header>
+    <main className="conteneur py-16">
+      <div className="mb-10">
+        <h1 className="titre-page">Les Vidéos</h1>
+        <p className="sous-titre">Les créateurs présentent leurs produits : regardez, choisissez, ajoutez au panier.</p>
+      </div>
 
-      <main className="max-w-6xl mx-auto px-6 py-16">
-        <div className="mb-8">
-          <h1 className="text-4xl font-serif text-amber-500 mb-2">Espace Vidéo</h1>
-          <p className="text-stone-400">Créez votre vitrine vidéo et ajoutez vos produits.</p>
+      {categories.length > 2 && (
+        <div className="flex flex-wrap gap-2 mb-10">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategorie(c)}
+              className={`puce rounded-full ${categorie === c ? "puce-active" : ""}`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
+      )}
 
-        {loading ? (
-          <p className="text-stone-400 text-center py-10">Chargement...</p>
-        ) : products.length === 0 ? (
-          <div className="bg-stone-950 p-16 rounded-3xl border border-stone-800 text-center">
-            <p className="text-stone-400 text-lg">Aucune vidéo pour le moment.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {products.map((p) => (
-              <div key={p.id} className="bg-stone-950 rounded-2xl border border-stone-800 overflow-hidden">
-                {p.video_url && (
-                  <div className="bg-black aspect-video">
-                    <video src={p.video_url} controls className="w-full h-full object-contain" />
-                  </div>
-                )}
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-white mb-2">{p.title}</h3>
-                  <p className="text-amber-500 font-bold text-lg mb-4">{(p.price_cents / 100).toFixed(2)} €</p>
-                  <p className="text-sm text-stone-400">Stock : {p.stock}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+      {loading ? (
+        <p className="text-stone-500 text-center py-10">Chargement…</p>
+      ) : visibles.length === 0 ? (
+        <div className="carte p-16 text-center">
+          <p className="text-stone-400 text-lg">Aucune vidéo pour le moment.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          {visibles.map((p) => (
+            <CarteVideo key={p.id} produit={p} nomBoutique={noms[p.seller_id]} />
+          ))}
+        </div>
+      )}
+    </main>
   );
 }

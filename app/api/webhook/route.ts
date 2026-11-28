@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_URL } from "../../../lib/supabase";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2024-06-20" as any,
-});
-
+// Stripe appelle cette adresse quand un paiement est terminé.
+// On enregistre alors la commande, les lignes par vendeur, et on baisse le stock.
 export async function POST(req: Request) {
+  const cleStripe = process.env.STRIPE_SECRET_KEY;
   const signature = req.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!signature || !secret || !serviceKey) {
+  if (!cleStripe || !signature || !secret || !serviceKey) {
     return NextResponse.json({ error: "Configuration manquante." }, { status: 400 });
   }
+
+  const stripe = new Stripe(cleStripe, { apiVersion: "2024-06-20" as any });
 
   let event: Stripe.Event;
   try {
@@ -38,7 +41,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ received: true });
     }
 
-    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceKey, {
+    const supabase = createClient(SUPABASE_URL, serviceKey, {
       auth: { persistSession: false },
     });
 
@@ -51,19 +54,6 @@ export async function POST(req: Request) {
     if (existing) {
       return NextResponse.json({ received: true });
     }
-
-    const lines = session.line_items?.data ?? [];
-    const productIds = lines
-      .map((l) => ((l.price?.product as Stripe.Product | undefined)?.metadata?.product_id) || "")
-      .filter((id) => id !== "");
-
-    const { data: products } = await supabase
-      .from("boutique_products")
-      .select("id,seller_id")
-      .in("id", productIds);
-    const sellerOf = new Map<string, string | null>(
-      (products || []).map((p: any) => [p.id as string, (p.seller_id as string | null) ?? null])
-    );
 
     const shipping = (session as any).shipping_details;
     const { data: order, error: orderError } = await supabase
@@ -88,22 +78,30 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Commande non enregistrée." }, { status: 500 });
     }
 
-    for (const line of lines) {
-      const productId =
-        (line.price?.product as Stripe.Product | undefined)?.metadata?.product_id || null;
+    for (const line of session.line_items?.data ?? []) {
+      const meta = (line.price?.product as Stripe.Product | undefined)?.metadata || {};
       const quantity = line.quantity ?? 1;
 
       await supabase.from("order_items").insert({
         order_id: order.id,
-        product_id: productId,
-        seller_id: productId ? sellerOf.get(productId) ?? null : null,
+        product_id: meta.product_id || null,
+        source: meta.source || null,
+        variante: meta.variante || null,
+        seller_id: meta.seller_id || null,
         title: line.description ?? "Article",
         unit_price_cents: line.price?.unit_amount ?? 0,
         quantity,
+        buyer_email: session.customer_details?.email ?? null,
+        shipping_name: shipping?.name ?? null,
+        shipping_address: shipping?.address ?? null,
       });
 
-      if (productId) {
-        await supabase.rpc("take_stock", { p_id: productId, p_qty: quantity });
+      if (meta.product_id && meta.source) {
+        await supabase.rpc("take_stock", {
+          p_source: meta.source,
+          p_id: meta.product_id,
+          p_qty: quantity,
+        });
       }
     }
 

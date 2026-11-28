@@ -2,18 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #000000; /* Fond noir */
-  color: #ffffff; /* Texte blanc */
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+/* ============================================================
+   AVENUE DES CRÉATEURS — Charte Noir & Or
+   Toutes les pages utilisent ces classes : modifier ici = modifier partout.
+   ============================================================ */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-black text-white font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-amber-500 text-black;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
 }
 
-/* Pour que les titres soient dorés par défaut */
-h1, h2, h3 {
-  color: #D4AF37; /* Couleur or */
+@layer components {
+  /* Mise en page */
+  .conteneur {
+    @apply max-w-6xl mx-auto px-5 md:px-6;
+  }
+  .titre-page {
+    @apply text-4xl md:text-5xl font-serif text-amber-500 tracking-wide;
+  }
+  .sous-titre {
+    @apply text-stone-400 text-lg mt-3;
+  }
+  .titre-section {
+    @apply text-2xl md:text-3xl font-serif text-amber-500 tracking-wide;
+  }
+  .surtitre {
+    @apply text-xs uppercase tracking-[0.25em] text-amber-500/80;
+  }
+
+  /* Cartes */
+  .carte {
+    @apply bg-stone-950 border border-stone-800 rounded-2xl;
+  }
+  .carte-survol {
+    @apply transition hover:border-amber-500/50;
+  }
+
+  /* Boutons */
+  .btn-or {
+    @apply inline-flex items-center justify-center gap-2 bg-amber-500 text-black font-semibold px-6 py-3 rounded-full transition hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-contour {
+    @apply inline-flex items-center justify-center gap-2 border border-amber-500 text-amber-500 font-medium px-6 py-3 rounded-full transition hover:bg-amber-500 hover:text-black disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-discret {
+    @apply inline-flex items-center justify-center gap-2 border border-stone-700 text-stone-300 px-4 py-2 rounded-full text-sm transition hover:border-amber-500 hover:text-amber-500;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center text-sm text-red-400 hover:text-red-300 transition;
+  }
+
+  /* Formulaires */
+  .label {
+    @apply block text-sm text-stone-400 mb-1.5;
+  }
+  .champ {
+    @apply w-full bg-stone-900 border border-stone-700 rounded-xl px-4 py-3 text-white placeholder-stone-600 transition focus:outline-none focus:border-amber-500;
+  }
+
+  /* Puces de variantes (S, M, L…) */
+  .puce {
+    @apply px-4 py-2 border border-stone-700 text-stone-300 text-sm rounded-lg transition hover:border-amber-500 hover:text-amber-500;
+  }
+  .puce-active {
+    @apply bg-amber-500 border-amber-500 text-black hover:text-black;
+  }
+
+  /* Messages */
+  .alerte-ok {
+    @apply p-4 rounded-xl text-sm bg-emerald-950/60 text-emerald-300 border border-emerald-900;
+  }
+  .alerte-erreur {
+    @apply p-4 rounded-xl text-sm bg-red-950/60 text-red-300 border border-red-900;
+  }
 }
 
-/* Adoucir les bords des images */
 img {
   border-radius: 0.5rem;
 }
