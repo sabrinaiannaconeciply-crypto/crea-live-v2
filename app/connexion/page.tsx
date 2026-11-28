@@ -1,238 +1,103 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 
-type Mode = "login" | "signup";
-type Role = "client" | "vendeur";
-
 export default function ConnexionPage() {
-  const router = useRouter();
-  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>("client");
-  const [shopName, setShopName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
-
-  const explain = (text: string) => {
-    if (text.includes("Invalid login credentials")) return "Adresse e-mail ou mot de passe incorrect.";
-    if (text.includes("Email not confirmed")) return "Votre adresse e-mail n’est pas encore confirmée. Cliquez sur le lien reçu par e-mail.";
-    if (text.includes("already registered")) return "Un compte existe déjà avec cette adresse e-mail. Connectez-vous.";
-    if (text.includes("Password should be")) return "Le mot de passe est trop court (6 caractères minimum).";
-    if (text.includes("rate limit")) return "Trop d’essais. Patientez quelques minutes puis recommencez.";
-    return "Une erreur est survenue : " + text;
-  };
+  const [isLogin, setIsLogin] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage(null);
+    setLoading(true);
+    setMessage("");
 
-    if (!email.trim() || password.length < 6) {
-      setMessage({ text: "Entrez votre adresse e-mail et un mot de passe d’au moins 6 caractères.", type: "error" });
-      return;
+    if (isLogin) {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setMessage(error.message);
+      else setMessage("Connexion réussie !");
+    } else {
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) setMessage(error.message);
+      else setMessage("Compte créé ! Vérifiez vos e-mails pour confirmer.");
     }
-    if (mode === "signup" && role === "vendeur" && !shopName.trim()) {
-      setMessage({ text: "Donnez un nom à votre boutique.", type: "error" });
-      return;
-    }
-
-    setBusy(true);
-    try {
-      if (mode === "login") {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (error || !data.user) {
-          setMessage({ text: explain(error ? error.message : "Connexion impossible."), type: "error" });
-          return;
-        }
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", data.user.id)
-          .maybeSingle();
-        router.push(profile && profile.role === "vendeur" ? "/vendeur" : "/boutique");
-      } else {
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: window.location.origin + "/connexion",
-            data: { role, shop_name: role === "vendeur" ? shopName.trim() : null },
-          },
-        });
-        if (error) {
-          setMessage({ text: explain(error.message), type: "error" });
-          return;
-        }
-        if (data.session) {
-          router.push(role === "vendeur" ? "/vendeur" : "/boutique");
-        } else {
-          setMessage({
-            text: "Compte créé ! Un e-mail de confirmation vient de vous être envoyé. Cliquez sur le lien qu’il contient, puis revenez vous connecter ici.",
-            type: "success",
-          });
-          setMode("login");
-          setPassword("");
-        }
-      }
-    } finally {
-      setBusy(false);
-    }
+    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
-      <header className="bg-white border-b border-stone-200 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="text-xl font-extrabold tracking-tight text-stone-900">
-            AVENUE DES <span className="text-amber-600">CRÉATEURS</span>
+    <div className="min-h-screen bg-black text-white font-sans flex flex-col">
+      <header className="bg-black border-b border-stone-800 sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+          <Link href="/" className="text-xl font-bold tracking-widest text-amber-500 uppercase">
+            Avenue des <span className="text-white">Créateurs</span>
           </Link>
-          <nav className="flex items-center gap-6 text-sm font-medium">
-            <Link href="/" className="text-stone-600 hover:text-stone-900">
-              Accueil
-            </Link>
-            <Link href="/boutique" className="text-stone-600 hover:text-stone-900">
-              La Boutique
-            </Link>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
+            <Link href="/" className="text-stone-300 hover:text-amber-400 transition">Accueil</Link>
+            <Link href="/boutique" className="text-stone-300 hover:text-amber-400 transition">Boutique</Link>
+            <Link href="/vendeur" className="text-stone-300 hover:text-amber-400 transition">Espace Vendeur</Link>
+            <Link href="/live" className="text-stone-300 hover:text-amber-400 transition">Espace Vidéo</Link>
           </nav>
         </div>
       </header>
 
-      <main className="max-w-md mx-auto px-6 py-12">
-        <h1 className="text-3xl font-extrabold text-stone-900">
-          {mode === "login" ? "Connexion" : "Créer un compte"}
-        </h1>
-        <p className="text-stone-600 mt-1 mb-6">
-          {mode === "login"
-            ? "Retrouvez votre boutique, votre stock et vos commandes."
-            : "Achetez des créations, ou ouvrez gratuitement votre boutique (15 articles offerts)."}
-        </p>
+      <main className="flex-grow flex items-center justify-center px-6">
+        <div className="w-full max-w-md bg-stone-950 p-8 rounded-3xl border border-stone-800 shadow-2xl">
+          <h1 className="text-3xl font-serif text-amber-500 text-center mb-8">
+            {isLogin ? "Connexion" : "Créer un compte"}
+          </h1>
 
-        <div className="flex bg-stone-200 rounded-xl p-1 mb-6">
-          <button
-            type="button"
-            onClick={() => { setMode("login"); setMessage(null); }}
-            className={`flex-1 py-2 rounded-lg text-sm font-semibold transition ${
-              mode === "login" ? "bg-white text-stone-900 shadow-sm" : "text-stone-600"
-            }`}
-          >
-            Se connecter
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode("signup"); setMessage(null); }}
-            className={`flex-1 py-2 rounded-lg text-sm font-semibold transition ${
-              mode === "signup" ? "bg-white text-stone-900 shadow-sm" : "text-stone-600"
-            }`}
-          >
-            Créer un compte
-          </button>
-        </div>
-
-        {message && (
-          <div
-            role="status"
-            className={`mb-6 p-4 rounded-xl text-sm font-medium ${
-              message.type === "success"
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                : "bg-red-50 text-red-800 border border-red-200"
-            }`}
-          >
-            {message.text}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col gap-4">
-          {mode === "signup" && (
-            <div>
-              <span className="block text-xs font-medium text-stone-600 mb-2">Je souhaite</span>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  aria-pressed={role === "client"}
-                  onClick={() => setRole("client")}
-                  className={`p-3 rounded-xl border-2 text-sm font-semibold transition ${
-                    role === "client"
-                      ? "border-amber-500 bg-amber-50 text-amber-900"
-                      : "border-stone-200 text-stone-600"
-                  }`}
-                >
-                  Acheter
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={role === "vendeur"}
-                  onClick={() => setRole("vendeur")}
-                  className={`p-3 rounded-xl border-2 text-sm font-semibold transition ${
-                    role === "vendeur"
-                      ? "border-amber-500 bg-amber-50 text-amber-900"
-                      : "border-stone-200 text-stone-600"
-                  }`}
-                >
-                  Vendre
-                </button>
-              </div>
+          {message && (
+            <div className={`p-4 mb-6 rounded-lg text-sm ${message.includes("réussie") || message.includes("créé") ? "bg-green-900/50 text-green-400 border border-green-800" : "bg-red-900/50 text-red-400 border border-red-800"}`}>
+              {message}
             </div>
           )}
 
-          {mode === "signup" && role === "vendeur" && (
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="shop" className="block text-xs font-medium text-stone-600 mb-1">
-                Nom de votre boutique
-              </label>
-              <input
-                id="shop"
-                type="text"
-                maxLength={80}
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-                className="w-full p-2.5 border border-stone-300 rounded-lg text-sm"
+              <label className="block text-sm text-stone-400 mb-1">E-mail</label>
+              <input 
+                type="email" 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)} 
+                required 
+                className="w-full bg-stone-900 border border-stone-700 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500 transition"
+                placeholder="votre@email.com"
               />
             </div>
-          )}
+            <div>
+              <label className="block text-sm text-stone-400 mb-1">Mot de passe</label>
+              <input 
+                type="password" 
+                value={password} 
+                onChange={(e) => setPassword(e.target.value)} 
+                required 
+                className="w-full bg-stone-900 border border-stone-700 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500 transition"
+                placeholder="••••••••"
+              />
+            </div>
+            
+            <button 
+              type="submit" 
+              disabled={loading} 
+              className="w-full bg-amber-500 text-black font-bold py-3 rounded-xl hover:bg-amber-400 transition mt-6 disabled:opacity-50"
+            >
+              {loading ? "Chargement..." : (isLogin ? "Se connecter" : "S'inscrire")}
+            </button>
+          </form>
 
-          <div>
-            <label htmlFor="email" className="block text-xs font-medium text-stone-600 mb-1">
-              Adresse e-mail
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-2.5 border border-stone-300 rounded-lg text-sm"
-            />
+          <div className="mt-6 text-center">
+            <button 
+              onClick={() => { setIsLogin(!isLogin); setMessage(""); }} 
+              className="text-sm text-stone-400 hover:text-amber-500 transition"
+            >
+              {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
+            </button>
           </div>
-
-          <div>
-            <label htmlFor="password" className="block text-xs font-medium text-stone-600 mb-1">
-              Mot de passe (6 caractères minimum)
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-2.5 border border-stone-300 rounded-lg text-sm"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="mt-2 bg-amber-600 text-white font-semibold py-3 rounded-xl hover:bg-amber-700 transition disabled:opacity-50"
-          >
-            {busy ? "Veuillez patienter..." : mode === "login" ? "Se connecter" : "Créer mon compte"}
-          </button>
-        </form>
+        </div>
       </main>
     </div>
   );
