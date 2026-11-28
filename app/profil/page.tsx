@@ -4,8 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
-
-type Role = "client" | "vendeur";
+import { chargerProfil, Role } from "../../lib/compte";
 
 export default function ProfilPage() {
   const router = useRouter();
@@ -16,7 +15,6 @@ export default function ProfilPage() {
   const [role, setRole] = useState<Role>("client");
 
   const [fullName, setFullName] = useState("");
-  const [shopName, setShopName] = useState("");
   const [phone, setPhone] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [address, setAddress] = useState("");
@@ -24,28 +22,22 @@ export default function ProfilPage() {
   const [city, setCity] = useState("");
   const [sellerStatus, setSellerStatus] = useState("particulier");
   const [vatNumber, setVatNumber] = useState("");
-  const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [nouveauMdp, setNouveauMdp] = useState("");
+  const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null);
 
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        router.push("/connexion");
+        router.push("/connexion?redirect=/profil");
         return;
       }
       setUserId(user.id);
       setEmail(user.email || "");
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .maybeSingle();
-
+      const profile = await chargerProfil(user);
       if (profile) {
         setRole(profile.role === "vendeur" ? "vendeur" : "client");
         setFullName(profile.full_name || "");
-        setShopName(profile.shop_name || "");
         setPhone(profile.phone || "");
         setBirthDate(profile.birth_date || "");
         setAddress(profile.address || "");
@@ -64,8 +56,8 @@ export default function ProfilPage() {
     if (!userId) return;
     setMessage(null);
 
-    if (role === "vendeur" && (!shopName.trim() || !phone.trim() || !birthDate || !address.trim() || !postalCode.trim() || !city.trim())) {
-      setMessage({ text: "Pour vendre, remplissez le nom de la boutique, le téléphone, la date de naissance et l’adresse complète.", type: "error" });
+    if (role === "vendeur" && (!phone.trim() || !birthDate || !address.trim() || !postalCode.trim() || !city.trim())) {
+      setMessage({ texte: "Pour vendre, remplissez le téléphone, la date de naissance et l’adresse complète.", ok: false });
       return;
     }
 
@@ -74,163 +66,146 @@ export default function ProfilPage() {
       .from("profiles")
       .update({
         full_name: fullName.trim() || null,
-        shop_name: role === "vendeur" ? shopName.trim() || null : null,
         phone: phone.trim() || null,
         birth_date: birthDate || null,
         address: address.trim() || null,
         postal_code: postalCode.trim() || null,
         city: city.trim() || null,
-        seller_status: sellerStatus,
-        vat_number: sellerStatus === "professionnel" ? vatNumber.trim() || null : null,
+        seller_status: role === "vendeur" ? sellerStatus : null,
+        vat_number: role === "vendeur" && sellerStatus === "professionnel" ? vatNumber.trim() || null : null,
       })
       .eq("id", userId);
     setSaving(false);
 
     if (error) {
-      setMessage({ text: "Enregistrement impossible : " + error.message, type: "error" });
+      setMessage({ texte: "Enregistrement impossible : " + error.message, ok: false });
     } else {
-      setMessage({ text: "Votre fiche est enregistrée.", type: "success" });
+      setMessage({ texte: "Vos informations sont enregistrées.", ok: true });
+      window.dispatchEvent(new Event("profilUpdate"));
     }
+  };
+
+  const changerMotDePasse = async () => {
+    setMessage(null);
+    if (nouveauMdp.length < 8) {
+      setMessage({ texte: "Le nouveau mot de passe doit contenir au moins 8 caractères.", ok: false });
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password: nouveauMdp });
+    setNouveauMdp("");
+    setMessage(error ? { texte: error.message, ok: false } : { texte: "Mot de passe modifié.", ok: true });
   };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    router.push("/connexion");
+    router.push("/");
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center text-stone-500">
-        Chargement de votre profil...
-      </div>
-    );
+    return <p className="text-stone-500 text-center py-24">Chargement de votre profil…</p>;
   }
 
-  const inputClass = "w-full p-2.5 border border-stone-300 rounded-lg text-sm";
-  const labelClass = "block text-xs font-medium text-stone-600 mb-1";
-
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
-      <header className="bg-white border-b border-stone-200 sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="text-xl font-extrabold tracking-tight text-stone-900">
-            AVENUE DES <span className="text-amber-600">CRÉATEURS</span>
-          </Link>
-          <nav className="flex items-center gap-5 text-sm font-medium">
-            <Link href="/boutique" className="text-stone-600 hover:text-stone-900">
-              La Boutique
-            </Link>
-            {role === "vendeur" && (
-              <Link href="/vendeur" className="text-stone-600 hover:text-stone-900">
-                Mon espace vendeur
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="bg-stone-900 text-white px-4 py-2 rounded-full hover:bg-stone-800 transition"
-            >
-              Se déconnecter
-            </button>
-          </nav>
+    <main className="conteneur py-16 max-w-2xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <h1 className="titre-page">Mon compte</h1>
+          <p className="text-stone-400 mt-2">
+            {email} · <span className="text-amber-500">{role === "vendeur" ? "Créateur" : "Acheteur"}</span>
+          </p>
         </div>
-      </header>
+        <button type="button" onClick={handleLogout} className="btn-discret">Se déconnecter</button>
+      </div>
 
-      <main className="max-w-xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-extrabold text-stone-900">Mon profil</h1>
-        <p className="text-stone-600 mt-1 mb-6">
-          Compte : {email} · {role === "vendeur" ? "Vendeur" : "Acheteur"}
-        </p>
+      {message && <div className={`${message.ok ? "alerte-ok" : "alerte-erreur"} mb-6`}>{message.texte}</div>}
 
-        {message && (
-          <div
-            role="status"
-            className={`mb-6 p-4 rounded-xl text-sm font-medium ${
-              message.type === "success"
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                : "bg-red-50 text-red-800 border border-red-200"
-            }`}
-          >
-            {message.text}
-          </div>
-        )}
-
-        <form onSubmit={handleSave} className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col gap-4">
+      {role === "client" && (
+        <div className="carte p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amber-500/30">
           <div>
-            <label htmlFor="fullName" className={labelClass}>Nom et prénom</label>
-            <input id="fullName" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputClass} />
+            <p className="font-serif text-2xl text-amber-500">Vous créez vous-même ?</p>
+            <p className="text-sm text-stone-400">Ouvrez votre boutique sur l’Avenue en quelques minutes.</p>
           </div>
+          <Link href="/vendeur" className="btn-or whitespace-nowrap">Devenir créateur</Link>
+        </div>
+      )}
 
-          {role === "vendeur" && (
-            <div>
-              <label htmlFor="shopName" className={labelClass}>Nom de la boutique</label>
-              <input id="shopName" type="text" maxLength={80} value={shopName} onChange={(e) => setShopName(e.target.value)} className={inputClass} />
-            </div>
-          )}
+      <form onSubmit={handleSave} className="carte p-8 space-y-5">
+        <div>
+          <h2 className="font-serif text-2xl text-amber-500">Informations personnelles</h2>
+          <p className="text-sm text-stone-500 mt-1">
+            Ces informations restent privées.
+            {role === "vendeur" && " Elles sont obligatoires pour recevoir vos paiements."}
+          </p>
+        </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="phone" className={labelClass}>Téléphone</label>
-              <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
-            </div>
-            <div>
-              <label htmlFor="birthDate" className={labelClass}>Date de naissance</label>
-              <input id="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} />
-            </div>
-          </div>
+        <div>
+          <label htmlFor="fullName" className="label">Prénom et nom</label>
+          <input id="fullName" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className="champ" autoComplete="name" />
+        </div>
 
+        <div className="grid sm:grid-cols-2 gap-5">
           <div>
-            <label htmlFor="address" className={labelClass}>Adresse (rue et numéro)</label>
-            <input id="address" type="text" value={address} onChange={(e) => setAddress(e.target.value)} className={inputClass} />
+            <label htmlFor="phone" className="label">Téléphone</label>
+            <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="champ" autoComplete="tel" />
           </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="postalCode" className={labelClass}>Code postal</label>
-              <input id="postalCode" type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className={inputClass} />
-            </div>
-            <div>
-              <label htmlFor="city" className={labelClass}>Ville</label>
-              <input id="city" type="text" value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} />
-            </div>
+          <div>
+            <label htmlFor="birthDate" className="label">Date de naissance</label>
+            <input id="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="champ [color-scheme:dark]" />
           </div>
+        </div>
 
-          {role === "vendeur" && (
-            <>
-              <div>
-                <label htmlFor="sellerStatus" className={labelClass}>Je vends en tant que</label>
-                <select id="sellerStatus" value={sellerStatus} onChange={(e) => setSellerStatus(e.target.value)} className={inputClass}>
-                  <option value="particulier">Particulier</option>
-                  <option value="professionnel">Professionnel (entreprise ou indépendant)</option>
-                </select>
-              </div>
-              {sellerStatus === "professionnel" && (
-                <div>
-                  <label htmlFor="vat" className={labelClass}>Numéro d’entreprise ou de TVA</label>
-                  <input id="vat" type="text" value={vatNumber} onChange={(e) => setVatNumber(e.target.value)} className={inputClass} />
-                </div>
-              )}
-            </>
-          )}
+        <div>
+          <label htmlFor="address" className="label">Adresse (rue et numéro)</label>
+          <input id="address" type="text" value={address} onChange={(e) => setAddress(e.target.value)} className="champ" autoComplete="street-address" />
+        </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="mt-2 bg-amber-600 text-white font-semibold py-3 rounded-xl hover:bg-amber-700 transition disabled:opacity-50"
-          >
-            {saving ? "Enregistrement..." : "Enregistrer ma fiche"}
-          </button>
-        </form>
+        <div className="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="postalCode" className="label">Code postal</label>
+            <input id="postalCode" type="text" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="champ" autoComplete="postal-code" />
+          </div>
+          <div>
+            <label htmlFor="city" className="label">Ville</label>
+            <input id="city" type="text" value={city} onChange={(e) => setCity(e.target.value)} className="champ" autoComplete="address-level2" />
+          </div>
+        </div>
 
         {role === "vendeur" && (
-          <Link
-            href="/vendeur"
-            className="inline-block mt-6 text-sm font-semibold text-amber-700 hover:text-amber-800"
-          >
-            Aller à mon espace vendeur →
-          </Link>
+          <>
+            <div>
+              <label htmlFor="sellerStatus" className="label">Je vends en tant que</label>
+              <select id="sellerStatus" value={sellerStatus} onChange={(e) => setSellerStatus(e.target.value)} className="champ">
+                <option value="particulier">Particulier</option>
+                <option value="professionnel">Professionnel (entreprise ou indépendant)</option>
+              </select>
+            </div>
+            {sellerStatus === "professionnel" && (
+              <div>
+                <label htmlFor="vat" className="label">Numéro d’entreprise ou de TVA</label>
+                <input id="vat" type="text" value={vatNumber} onChange={(e) => setVatNumber(e.target.value)} className="champ" placeholder="BE0123.456.789" />
+              </div>
+            )}
+          </>
         )}
-      </main>
-    </div>
+
+        <button type="submit" disabled={saving} className="btn-or w-full">
+          {saving ? "Enregistrement…" : "Enregistrer"}
+        </button>
+      </form>
+
+      <div className="carte p-8 mt-8 space-y-4">
+        <h2 className="font-serif text-2xl text-amber-500">Mot de passe</h2>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input type="password" value={nouveauMdp} onChange={(e) => setNouveauMdp(e.target.value)} placeholder="Nouveau mot de passe" autoComplete="new-password" className="champ" />
+          <button type="button" onClick={changerMotDePasse} className="btn-contour whitespace-nowrap">Modifier</button>
+        </div>
+      </div>
+
+      {role === "vendeur" && (
+        <Link href="/vendeur" className="inline-block mt-8 text-sm font-semibold text-amber-500 hover:text-amber-400">
+          ← Retour à mon espace créateur
+        </Link>
+      )}
+    </main>
   );
 }
