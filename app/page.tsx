@@ -45,7 +45,7 @@ export default function HomePage() {
       <section className="relative w-full h-[400px] md:h-[500px] overflow-hidden bg-stone-200">
         {/* ⚠️ REMPLACEZ LE LIEN CI-DESSOUS PAR CELUI DE VOTRE IMAGE ⚠️ */}
         <img 
-          src="https://zxmyyltezdzsusjcdtfw.supabase.co/storage/v1/object/public/products/votre-image.png" 
+          https://giant-weta-y7xw9s.my.canva.site/
           alt="Avenue des Créateurs" 
           className="w-full h-full object-cover object-center"
         />
