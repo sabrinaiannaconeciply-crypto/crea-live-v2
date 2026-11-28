@@ -268,6 +268,18 @@ create policy "products_suppr_vendeur" on storage.objects
   for delete to authenticated
   using (bucket_id = 'products' and (storage.foldername(name))[1] = auth.uid()::text);
 
+
+-- ----------------------------------------------------------------
+-- 10. DROITS D'ACCÈS pour le site (sinon : « permission denied for table … »)
+--     La sécurité réelle reste assurée par les règles RLS ci-dessus.
+-- ----------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select on public.shops, public.articles, public.live_stock to anon, authenticated;
+grant insert, update, delete on public.shops, public.articles, public.live_stock to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.order_items to authenticated;
+grant execute on function public.est_vendeur() to anon, authenticated;
+
 -- ================================================================
 -- OPTIONNEL : rattacher les anciens produits (créés sans vendeur) à VOTRE compte.
 -- 1) Supabase > Authentication > Users : copiez votre « User UID »
