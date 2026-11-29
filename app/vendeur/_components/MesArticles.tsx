@@ -64,7 +64,17 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
       setVariantes([]);
       setFile(null);
       setCleFichier((k) => k + 1);
-      setMessage({ texte: "Article publié dans la boutique !", ok: true });
+      const nb = articles.length + 1;
+      setMessage({
+        texte:
+          nb === 1
+            ? "Bravo, ton premier article est en ligne 🎉 Continue comme ça !"
+            : nb === LIMITE_ARTICLES
+            ? "Ta boutique est complète : 15 articles, chapeau ✨"
+            : "Article publié dans la boutique ✓",
+        ok: true,
+      });
+      setTimeout(() => setMessage((m) => (m && m.ok ? null : m)), 6000);
       onChange();
     } catch (err: any) {
       setMessage({ texte: "Erreur : " + (err?.message || "envoi impossible"), ok: false });
@@ -155,7 +165,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
                 )}
                 <div className="flex-grow min-w-0">
                   <p className="text-white truncate">{a.title}</p>
-                  <p className="text-sm text-yellow-400">{formatPrix(a.price_cents)}</p>
+                  <p className="text-sm text-cyan-400">{formatPrix(a.price_cents)}</p>
                   {Array.isArray(a.variantes) && a.variantes.length > 0 && (
                     <p className="text-xs text-stone-500">Options : {a.variantes.join(", ")}</p>
                   )}
@@ -175,7 +185,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
                   />
                 </label>
                 <div className="flex flex-col items-end gap-1">
-                  <button type="button" onClick={() => basculer(a)} className="text-sm text-stone-300 hover:text-yellow-400">
+                  <button type="button" onClick={() => basculer(a)} className="text-sm text-stone-300 hover:text-cyan-400">
                     {a.status === "published" ? "Masquer" : "Remettre en ligne"}
                   </button>
                   <button type="button" onClick={() => supprimer(a)} className="btn-danger">Supprimer</button>

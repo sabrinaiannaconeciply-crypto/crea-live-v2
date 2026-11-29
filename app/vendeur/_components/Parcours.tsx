@@ -53,7 +53,7 @@ export default function Parcours({ boutique, profil, nbArticles, nbVideos, onAll
   if (faites >= total) return null; // Parcours terminé : on le masque
 
   return (
-    <section className="carte p-6 md:p-8 mb-10 border-yellow-400">
+    <section className="carte p-6 md:p-8 mb-10 border-cyan-400">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
           <p className="surtitre mb-1">Ouverture de votre boutique</p>
@@ -63,14 +63,14 @@ export default function Parcours({ boutique, profil, nbArticles, nbVideos, onAll
         </div>
       </div>
       <div className="h-1.5 bg-white/10 rounded-full mb-6 overflow-hidden">
-        <div className="h-full bg-yellow-400 transition-all" style={{ width: `${(faites / total) * 100}%` }} />
+        <div className="h-full bg-cyan-400 transition-all" style={{ width: `${(faites / total) * 100}%` }} />
       </div>
       <ol className="space-y-3">
         {etapes.map((e, i) => (
           <li key={e.t} className="flex items-start gap-4 p-3 rounded-xl hover:bg-white/5">
             <span
               className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold ${
-                e.ok ? "bg-yellow-400 text-black" : "border border-white/25 text-stone-400"
+                e.ok ? "bg-cyan-400 text-black" : "border border-white/25 text-stone-400"
               }`}
             >
               {e.ok ? "✓" : i + 1}

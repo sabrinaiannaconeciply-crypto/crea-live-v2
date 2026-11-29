@@ -53,9 +53,9 @@ export default function PageCreateur() {
       <section className="border-b border-white/10 bg-gradient-to-b from-black/50 to-transparent">
         <div className="conteneur py-14 flex flex-col md:flex-row items-center md:items-start gap-8 text-center md:text-left">
           {boutique.logo_url ? (
-            <img src={boutique.logo_url} alt={boutique.name} className="w-32 h-32 rounded-full object-cover border-2 border-yellow-400" />
+            <img src={boutique.logo_url} alt={boutique.name} className="w-32 h-32 rounded-full object-cover border-2 border-cyan-400" />
           ) : (
-            <div className="w-32 h-32 rounded-full bg-white/5 border-2 border-yellow-400 flex items-center justify-center font-serif text-5xl text-white">
+            <div className="w-32 h-32 rounded-full bg-white/5 border-2 border-cyan-400 flex items-center justify-center font-serif text-5xl text-white">
               {boutique.name.charAt(0).toUpperCase()}
             </div>
           )}

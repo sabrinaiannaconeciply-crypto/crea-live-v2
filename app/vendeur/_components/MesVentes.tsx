@@ -49,6 +49,12 @@ export default function MesVentes({ userId }: { userId: string }) {
         </div>
       </div>
 
+      {ventes.length > 0 && (
+        <p className="text-sm text-cyan-400 mb-4">
+          {ventes.length === 1 ? "Ta première vente, félicitations ! 🎉" : "Bravo pour tes ventes, continue comme ça ✨"}
+        </p>
+      )}
+
       {indispo || ventes.length === 0 ? (
         <div className="carte p-12 text-center text-stone-400">
           {indispo
@@ -70,7 +76,7 @@ export default function MesVentes({ userId }: { userId: string }) {
                 </p>
                 {v.buyer_email && <p className="text-xs text-stone-500">{v.buyer_email}</p>}
               </div>
-              <p className="text-yellow-400 font-bold">
+              <p className="text-white font-bold">
                 {formatPrix((v.unit_price_cents || 0) * (v.quantity || 1))}
               </p>
             </li>

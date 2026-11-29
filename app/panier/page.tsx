@@ -107,7 +107,7 @@ export default function PanierPage() {
                 <div className="flex-grow min-w-0">
                   <p className="font-bold text-lg text-white truncate">{a.title}</p>
                   {a.variante && <p className="text-sm text-stone-400">Option : {a.variante}</p>}
-                  <p className="text-yellow-400 font-bold mt-1">{formatPrix(a.price_cents)}</p>
+                  <p className="text-white font-bold mt-1">{formatPrix(a.price_cents)}</p>
                   <button
                     type="button"
                     onClick={() => retirerDuPanier(a.id, a.variante, a.source)}
@@ -121,7 +121,7 @@ export default function PanierPage() {
                     type="button"
                     aria-label="Diminuer"
                     onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite - 1)}
-                    className="w-9 h-9 text-stone-300 hover:text-yellow-400"
+                    className="w-9 h-9 text-stone-300 hover:text-cyan-400"
                   >
                     −
                   </button>
@@ -131,7 +131,7 @@ export default function PanierPage() {
                     aria-label="Augmenter"
                     disabled={typeof a.stock_max === "number" && a.quantite >= a.stock_max}
                     onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite + 1)}
-                    className="w-9 h-9 text-stone-300 hover:text-yellow-400 disabled:opacity-30"
+                    className="w-9 h-9 text-stone-300 hover:text-cyan-400 disabled:opacity-30"
                   >
                     +
                   </button>
@@ -152,7 +152,7 @@ export default function PanierPage() {
             </div>
             <div className="flex justify-between text-xl font-semibold border-t border-white/10 pt-4 mb-6">
               <span>Total</span>
-              <span className="text-yellow-400">{formatPrix(total)}</span>
+              <span className="text-cyan-400">{formatPrix(total)}</span>
             </div>
             {erreur && <div className="alerte-erreur mb-4">{erreur}</div>}
             <button type="button" onClick={payer} disabled={paiement} className="btn-or w-full">

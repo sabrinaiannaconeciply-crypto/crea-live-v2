@@ -47,7 +47,7 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
               </Link>
             )}
             <h3 className="font-bold text-base text-white leading-tight mt-0.5 truncate">{p.title}</h3>
-            <p className="text-yellow-400 font-bold text-base">{formatPrix(p.price_cents)}</p>
+            <p className="text-white font-bold text-base">{formatPrix(p.price_cents)}</p>
             <p className="text-xs text-stone-500 mt-1">
               {p.categorie ? `${p.categorie} · ` : ""}
               {typeof p.stock === "number" ? (p.stock > 0 ? `${p.stock} en stock` : "Épuisé") : ""}

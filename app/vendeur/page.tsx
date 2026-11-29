@@ -25,6 +25,7 @@ export default function VendeurPage() {
   const [nomBoutique, setNomBoutique] = useState("");
   const [activation, setActivation] = useState(false);
   const [erreur, setErreur] = useState("");
+  const [bienvenue, setBienvenue] = useState(false);
 
   const chargerProduits = useCallback(async (uid: string) => {
     const [a, v] = await Promise.all([
@@ -74,6 +75,8 @@ export default function VendeurPage() {
       return;
     }
     window.dispatchEvent(new Event("profilUpdate"));
+    setBienvenue(true);
+    setTimeout(() => setBienvenue(false), 8000);
     setOnglet("boutique");
     chargerTout();
   };
@@ -120,7 +123,7 @@ export default function VendeurPage() {
       <div className="flex flex-wrap items-center justify-between gap-5 mb-10">
         <div className="flex items-center gap-5">
           {boutique.logo_url ? (
-            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-yellow-400" />
+            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-cyan-400" />
           ) : (
             <div className="w-16 h-16 rounded-full bg-white/5 border border-white/20 flex items-center justify-center font-serif text-2xl text-white">
               {boutique.name.charAt(0).toUpperCase()}
@@ -136,6 +139,10 @@ export default function VendeurPage() {
           <Link href="/profil" className="btn-discret">Mon compte</Link>
         </div>
       </div>
+
+      {bienvenue && (
+        <div className="alerte-ok mb-6">Bienvenue sur l’Avenue ! Ta boutique est créée 🎉 Commence par ta vitrine, puis ajoute ta première création.</div>
+      )}
 
       <Parcours
         boutique={boutique}
@@ -153,7 +160,7 @@ export default function VendeurPage() {
             onClick={() => setOnglet(o.id)}
             className={`px-5 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition ${
               onglet === o.id
-                ? "border-yellow-400 text-yellow-400"
+                ? "border-cyan-400 text-cyan-400"
                 : "border-transparent text-stone-400 hover:text-white"
             }`}
           >

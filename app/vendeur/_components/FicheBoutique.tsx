@@ -82,7 +82,7 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
 
       <div className="flex items-center gap-5">
         {apercu ? (
-          <img src={apercu} alt="Logo" className="w-20 h-20 rounded-full object-cover border border-yellow-400" />
+          <img src={apercu} alt="Logo" className="w-20 h-20 rounded-full object-cover border border-cyan-400" />
         ) : (
           <div className="w-20 h-20 rounded-full bg-white/5 border border-white/20 flex items-center justify-center font-serif text-3xl text-white">
             {(name || "?").charAt(0).toUpperCase()}

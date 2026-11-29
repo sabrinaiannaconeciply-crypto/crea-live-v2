@@ -111,7 +111,7 @@ export default function ProfilPage() {
         <div>
           <h1 className="titre-page">Mon compte</h1>
           <p className="text-stone-400 mt-2">
-            {email} · <span className="text-yellow-400">{role === "vendeur" ? "Créateur" : "Acheteur"}</span>
+            {email} · <span className="text-cyan-400">{role === "vendeur" ? "Créateur" : "Acheteur"}</span>
           </p>
         </div>
         <button type="button" onClick={handleLogout} className="btn-discret">Se déconnecter</button>
@@ -120,7 +120,7 @@ export default function ProfilPage() {
       {message && <div className={`${message.ok ? "alerte-ok" : "alerte-erreur"} mb-6`}>{message.texte}</div>}
 
       {role === "client" && (
-        <div className="carte p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-yellow-400">
+        <div className="carte p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-cyan-400">
           <div>
             <p className="font-serif text-2xl text-white">Vous créez vous-même ?</p>
             <p className="text-sm text-stone-400">Ouvrez votre boutique sur l’Avenue en quelques minutes.</p>
@@ -202,7 +202,7 @@ export default function ProfilPage() {
       </div>
 
       {role === "vendeur" && (
-        <Link href="/vendeur" className="inline-block mt-8 text-sm font-semibold text-yellow-400 hover:text-yellow-400">
+        <Link href="/vendeur" className="inline-block mt-8 text-sm font-semibold text-cyan-400 hover:text-cyan-400">
           ← Retour à mon espace créateur
         </Link>
       )}

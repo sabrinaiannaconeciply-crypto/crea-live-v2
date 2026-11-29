@@ -31,7 +31,7 @@ export default function CarteArticle({ article: p, nomBoutique }: Props) {
         {p.description && (
           <p className="text-xs text-stone-400 mt-1.5 line-clamp-2">{p.description}</p>
         )}
-        <p className="text-yellow-400 font-bold text-base md:text-lg mt-2">{formatPrix(p.price_cents)}</p>
+        <p className="text-white font-bold text-base md:text-lg mt-2">{formatPrix(p.price_cents)}</p>
         <p className="text-xs text-stone-500 mt-1">
           {p.categorie ? `${p.categorie} · ` : ""}
           {typeof p.stock === "number" ? (p.stock > 0 ? `${p.stock} en stock` : "Épuisé") : ""}

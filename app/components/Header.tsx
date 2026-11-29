@@ -14,8 +14,9 @@ const LIENS = [
 
 export function Logo({ taille = "text-2xl" }: { taille?: string }) {
   return (
-    <span className={`font-serif ${taille} leading-none text-white -rotate-2 inline-block whitespace-nowrap`}>
-      Avenue <span className="text-yellow-400">des</span> Créateurs
+    <span className="inline-flex flex-col">
+      <span className="logo-haut">AVENUE DES</span>
+      <span className={`logo-bas ${taille} mt-0.5`}>Créateurs</span>
     </span>
   );
 }
@@ -33,8 +34,8 @@ export default function Header() {
   const classeLien = (href: string) =>
     `uppercase tracking-wide font-semibold transition ${
       estActif(href)
-        ? "text-yellow-400 underline decoration-2 underline-offset-8"
-        : "text-white/80 hover:text-yellow-400"
+        ? "text-cyan-400 underline decoration-2 underline-offset-8"
+        : "text-white/80 hover:text-cyan-400"
     }`;
 
   const lienCompte = !user
@@ -52,17 +53,17 @@ export default function Header() {
       <Link href="/inscription?role=vendeur" className={classeLien("/inscription")}>
         Devenir créateur
       </Link>
-      <Link href="/connexion" className={classeLien("/connexion")}>
+      <Link href="/connexion" className="uppercase tracking-wide font-semibold border-2 border-white/80 rounded-full px-4 py-2 hover:border-cyan-400 hover:text-cyan-400 transition">
         Connexion
       </Link>
     </>
   );
 
   return (
-    <header className="bg-black sticky top-0 z-30 border-b-4 border-yellow-400">
+    <header className="bg-[#0b0b0b] sticky top-0 z-30">
       <div className="conteneur py-3.5 flex items-center justify-between gap-4">
         <Link href="/" aria-label="Accueil">
-          <Logo taille="text-xl md:text-2xl" />
+          <Logo taille="text-xl md:text-[26px]" />
         </Link>
 
         <nav className="hidden md:flex items-center gap-7 text-xs">
@@ -82,7 +83,7 @@ export default function Header() {
             onClick={() => setOuvert(!ouvert)}
             aria-expanded={ouvert}
             aria-label="Menu"
-            className="p-2 text-white hover:text-yellow-400"
+            className="p-2 text-white hover:text-cyan-400"
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {ouvert ? (
@@ -94,6 +95,8 @@ export default function Header() {
           </button>
         </div>
       </div>
+
+      <div className="raye" />
 
       {ouvert && (
         <nav className="md:hidden border-t border-white/10 bg-black">

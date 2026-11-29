@@ -3,8 +3,9 @@
 @tailwind utilities;
 
 /* ============================================================
-   AVENUE DES CRÉATEURS — DA « Street / Graffiti »
-   Jaune #FFC72C · Orange #FF6A13 · Cyan #1EC8E8 · Rose #E8175D · Noir
+   AVENUE DES CRÉATEURS — DA « mur graffiti arc-en-ciel »
+   Cyan #22D3EE (principal) · Violet #8B5CF6 · Rose #EC4899
+   Bleu #3B82F6 · Vert #22C55E · fond mur de briques sombre
    Toutes les pages utilisent ces classes : modifier ici = modifier partout.
    ============================================================ */
 
@@ -13,10 +14,10 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#121212] text-white font-sans antialiased;
+    @apply text-white font-sans antialiased;
   }
   ::selection {
-    @apply bg-yellow-400 text-black;
+    @apply bg-cyan-400 text-black;
   }
   h1,
   h2,
@@ -30,47 +31,81 @@
   .conteneur {
     @apply max-w-6xl mx-auto px-5 md:px-6;
   }
+  /* Titre façon tag : lettres pastel, gros contour noir */
+  .tag {
+    @apply font-serif uppercase;
+    color: transparent;
+    background-image: linear-gradient(180deg, #e0f2fe 0%, #c7d2fe 55%, #ddd6fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 5px #0b0b0b;
+    paint-order: stroke fill;
+    filter: drop-shadow(5px 6px 0 #0b0b0b);
+  }
+  .tag-rose {
+    background-image: linear-gradient(180deg, #f9a8d4, #ec4899);
+  }
   .titre-page {
-    @apply text-4xl md:text-5xl font-serif text-white uppercase leading-none -rotate-1 [text-shadow:3px_3px_0_#000];
+    @apply tag block text-4xl md:text-6xl leading-none -rotate-2;
+    -webkit-text-stroke-width: 4px;
   }
   .sous-titre {
-    @apply text-stone-300 text-lg mt-4;
+    @apply text-stone-300 text-base md:text-lg mt-4;
   }
   .titre-section {
-    @apply text-3xl md:text-4xl font-serif text-white uppercase leading-none [text-shadow:3px_3px_0_#000];
+    @apply text-3xl md:text-4xl font-serif text-white uppercase leading-none -rotate-1 [text-shadow:3px_3px_0_#000];
   }
   .surtitre {
-    @apply text-xs font-bold uppercase tracking-[0.2em] text-yellow-400;
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-cyan-400;
   }
-  /* Bandeau jaune « coup de pinceau » */
+  /* Bande « Créer • Vendre • Partager » */
   .bandeau {
-    @apply inline-block bg-yellow-400 text-black font-serif uppercase px-5 py-1.5 -rotate-2;
-    clip-path: polygon(1% 8%, 99% 0, 100% 88%, 2% 100%, 0 40%);
+    @apply inline-block font-serif uppercase text-white px-5 py-1.5 -rotate-2 [text-shadow:2px_2px_0_#0b0b0b];
+    background-image: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+  }
+  /* Ligne arc-en-ciel (menu, pied de page) */
+  .raye {
+    height: 4px;
+    background: linear-gradient(90deg, #22d3ee, #3b82f6, #8b5cf6, #ec4899, #ff6a13, #ffc72c, #22c55e);
+  }
+  /* Logo sur deux lignes */
+  .logo-haut {
+    @apply text-[10px] font-bold tracking-[0.32em] text-indigo-300 leading-none;
+  }
+  .logo-bas {
+    @apply font-serif uppercase leading-none;
+    color: transparent;
+    background-image: linear-gradient(90deg, #22d3ee, #8b5cf6, #ec4899);
+    -webkit-background-clip: text;
+    background-clip: text;
   }
 
   /* Cartes */
   .carte {
-    @apply bg-[#181818]/80 backdrop-blur-sm border border-white/10 rounded-xl shadow-lg shadow-black/40;
+    @apply bg-[#15141a]/90 backdrop-blur-sm border border-white/10 rounded-xl shadow-lg shadow-black/40;
   }
   .carte-survol {
-    @apply transition hover:border-yellow-400/60 hover:-translate-y-0.5;
+    @apply transition hover:border-cyan-400/60 hover:-translate-y-0.5;
   }
 
   /* Boutons */
   .btn-or {
-    @apply inline-flex items-center justify-center gap-2 bg-yellow-400 text-black font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-yellow-300 disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 bg-cyan-400 text-black font-bold uppercase tracking-wide px-6 py-3 rounded-full transition hover:bg-cyan-300 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-violet {
+    @apply inline-flex items-center justify-center gap-2 bg-violet-500 text-white font-bold uppercase tracking-wide px-6 py-3 rounded-full transition hover:bg-violet-400 disabled:opacity-40;
   }
   .btn-noir {
-    @apply inline-flex items-center justify-center gap-2 bg-white text-black font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-yellow-400 disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 bg-white text-black font-bold uppercase tracking-wide px-6 py-3 rounded-full transition hover:bg-cyan-300 disabled:opacity-40;
   }
   .btn-contour {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-white text-white font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-white hover:text-black disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-white text-white bg-black/30 font-bold uppercase tracking-wide px-6 py-3 rounded-full transition hover:bg-white hover:text-black disabled:opacity-40 disabled:cursor-not-allowed;
   }
   .btn-contour-blanc {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-white text-white font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-white hover:text-black;
+    @apply btn-contour;
   }
   .btn-discret {
-    @apply inline-flex items-center justify-center gap-2 border border-white/20 text-stone-200 px-4 py-2 rounded-md text-sm font-medium transition hover:border-yellow-400 hover:text-yellow-400;
+    @apply inline-flex items-center justify-center gap-2 border border-white/20 text-stone-200 px-4 py-2 rounded-full text-sm font-medium transition hover:border-cyan-400 hover:text-cyan-400;
   }
   .btn-danger {
     @apply inline-flex items-center justify-center text-sm text-red-400 hover:text-red-300 transition;
@@ -81,35 +116,40 @@
     @apply block text-sm font-medium text-stone-300 mb-1.5;
   }
   .champ {
-    @apply w-full bg-black/50 border border-white/20 rounded-md px-4 py-2.5 text-white placeholder-stone-500 transition focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30;
+    @apply w-full bg-black/50 border border-white/20 rounded-lg px-4 py-2.5 text-white placeholder-stone-500 transition focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/30;
   }
 
   /* Puces de variantes (S, M, L…) */
   .puce {
-    @apply px-3.5 py-1.5 border border-white/20 bg-black/30 text-stone-200 text-sm font-medium rounded-md transition hover:border-yellow-400;
+    @apply px-3.5 py-1.5 border border-white/20 bg-black/30 text-stone-200 text-sm font-medium rounded-full transition hover:border-cyan-400;
   }
   .puce-active {
-    @apply bg-yellow-400 border-yellow-400 text-black hover:text-black;
+    @apply bg-cyan-400 border-cyan-400 text-black hover:text-black;
+  }
+
+  /* Bulle façon spray (boutique) */
+  .bulle-spray {
+    @apply relative bg-black/90 rounded-[2.5rem] px-5 py-6 text-center;
+    border: 3px solid var(--c);
+    box-shadow: 0 0 22px var(--c), inset 0 0 14px var(--c-doux);
   }
 
   /* Messages */
   .alerte-ok {
-    @apply p-4 rounded-md text-sm bg-emerald-950/70 text-emerald-300 border border-emerald-800;
+    @apply p-4 rounded-lg text-sm bg-emerald-950/70 text-emerald-300 border border-emerald-800;
   }
   .alerte-erreur {
-    @apply p-4 rounded-md text-sm bg-red-950/70 text-red-300 border border-red-800;
+    @apply p-4 rounded-lg text-sm bg-red-950/70 text-red-300 border border-red-800;
   }
 }
 
-/* Fond « mur graffiti » commun à toutes les pages */
+/* Fond « mur de briques » commun à toutes les pages */
 .fond-mur {
-  background-color: #121212;
-  background-image:
-    radial-gradient(ellipse at 20% 0%, rgba(255, 199, 44, 0.08), transparent 50%),
-    radial-gradient(ellipse at 100% 60%, rgba(30, 200, 232, 0.07), transparent 45%),
-    radial-gradient(ellipse at 0% 100%, rgba(232, 23, 93, 0.07), transparent 45%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 6px),
-    radial-gradient(ellipse at 50% 30%, #262626 0%, #121212 75%);
+  background: #0c0b0f url('/da/mur-briques.svg') repeat;
+  background-size: 480px 240px;
+}
+.voile-mur {
+  background: linear-gradient(180deg, rgba(12, 11, 15, 0.55) 0, rgba(12, 11, 15, 0.86) 420px, rgba(12, 11, 15, 0.88) 100%);
 }
 
 img {

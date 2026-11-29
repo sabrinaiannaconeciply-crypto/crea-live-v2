@@ -8,28 +8,17 @@ import { ajouterAuPanier } from "../lib/panier";
 import { formatPrix } from "../lib/format";
 import CarteVideo from "./components/CarteVideo";
 
-// 👉 Photo de la bannière (à droite). Remplacez par votre propre photo en HD :
-// déposez-la dans public/da/ ou collez un lien Supabase Storage.
+// 👉 Photo de la bannière (à droite, ordinateur uniquement).
+// Remplacez par votre photo en HD : déposez-la dans public/da/ ou collez un lien Supabase Storage.
+// Mettez "" pour ne pas afficher de photo.
 const PHOTO_BANNIERE = "/da/hero.jpg";
 
-const ATOUTS = [
-  { t: "Livraison rapide", d: "Belgique, France, Lux., Pays-Bas", i: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" },
-  { t: "Paiement sécurisé", d: "Carte & Bancontact", i: "M3 6h18v12H3zM3 10h18M7 15h4" },
-  { t: "Créateurs indépendants", d: "Soutenez les talents", i: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c.6-.3 1.3-.5 2-.5 3 0 6 2 6 5" },
-  { t: "Vidéos shopping", d: "Regardez, achetez", i: "M7 4l13 8-13 8V4Z" },
-  { t: "Mode responsable", d: "Des créations durables", i: "M5 19C5 10 11 4 20 4c0 9-6 15-15 15ZM5 19l8-8" },
-];
+// Couleur du bouton + de chaque carte, à tour de rôle
+const COULEURS = ["bg-cyan-400", "bg-pink-500", "bg-violet-500", "bg-green-500", "bg-blue-500"];
+const COULEURS_TEXTE = ["text-cyan-400", "text-pink-400", "text-violet-400", "text-green-400", "text-blue-400"];
 
-function Icone({ d, className = "" }: { d: string; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
-}
-
-/** Petite carte produit « Nos créations » avec bouton panier noir. */
-function CarteMini({ p }: { p: any }) {
+/** Petite carte produit « Nos créations ». */
+function CarteMini({ p, i, nomBoutique }: { p: any; i: number; nomBoutique?: string }) {
   const [ok, setOk] = useState(false);
   const aDesOptions = Array.isArray(p.variantes) && p.variantes.filter(Boolean).length > 0;
   const epuise = typeof p.stock === "number" && p.stock <= 0;
@@ -51,35 +40,39 @@ function CarteMini({ p }: { p: any }) {
     }
   };
 
-  const classeBouton =
-    "w-9 h-9 flex-shrink-0 rounded-md bg-yellow-400 text-black flex items-center justify-center hover:bg-white transition disabled:opacity-30";
-  const iconePanier = ok ? (
+  const classeBouton = `w-9 h-9 flex-shrink-0 rounded-full ${COULEURS[i % 5]} text-black flex items-center justify-center hover:brightness-110 transition disabled:opacity-30`;
+  const icone = ok ? (
     <span className="text-sm font-bold">✓</span>
   ) : (
-    <Icone d="M2 3h3l2.5 12h11.5l2-8H6.2M9 20h.01M18 20h.01" className="w-4 h-4" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="w-4 h-4" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+    </svg>
   );
 
   return (
-    <div className="flex flex-col">
-      <Link href={`/boutique#article-${p.id}`} className="block bg-white/5 rounded-lg overflow-hidden aspect-square">
+    <div className="carte overflow-hidden flex flex-col">
+      <Link href={`/boutique#article-${p.id}`} className="block bg-white/5 aspect-square overflow-hidden">
         {p.image_url ? (
           <img src={p.image_url} alt={p.title} className="w-full h-full object-cover rounded-none hover:scale-105 transition duration-300" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-stone-500">Sans photo</div>
         )}
       </Link>
-      <div className="flex items-end justify-between gap-2 mt-2.5">
+      <div className="flex items-end justify-between gap-2 p-3">
         <div className="min-w-0">
+          {nomBoutique && (
+            <p className={`text-[10px] font-bold uppercase tracking-[0.15em] truncate ${COULEURS_TEXTE[i % 5]}`}>{nomBoutique}</p>
+          )}
           <p className="text-sm font-semibold truncate">{p.title}</p>
           <p className="text-sm font-bold">{formatPrix(p.price_cents)}</p>
         </div>
         {aDesOptions ? (
           <Link href={`/boutique#article-${p.id}`} aria-label={`Choisir une option pour ${p.title}`} className={classeBouton}>
-            {iconePanier}
+            {icone}
           </Link>
         ) : (
           <button type="button" onClick={ajouter} disabled={epuise} aria-label={`Ajouter ${p.title} au panier`} className={classeBouton}>
-            {iconePanier}
+            {icone}
           </button>
         )}
       </div>
@@ -96,181 +89,102 @@ export default function HomePage() {
   useEffect(() => {
     const charger = async () => {
       const [v, a] = await Promise.all([
-        supabase.from("live_stock").select("*").eq("status", "actif").order("created_at", { ascending: false }).limit(5),
-        supabase.from("articles").select("*").eq("status", "published").order("created_at", { ascending: false }).limit(4),
+        supabase.from("live_stock").select("*").eq("status", "actif").order("created_at", { ascending: false }).limit(4),
+        supabase.from("articles").select("*").eq("status", "published").order("created_at", { ascending: false }).limit(5),
       ]);
       const listeV = v.data || [];
+      const listeA = a.data || [];
       setVideos(listeV);
-      setArticles(a.data || []);
-      setNoms(await chargerNomsBoutiques(listeV.map((p: any) => p.seller_id)));
+      setArticles(listeA);
+      setNoms(await chargerNomsBoutiques([...listeV, ...listeA].map((p: any) => p.seller_id)));
       setLoading(false);
     };
     charger();
   }, []);
 
-  const vedette = videos.find((p) => p.video_url);
-  const autresVideos = videos.filter((p) => p !== vedette).slice(0, 4);
-
   return (
     <main>
-      {/* ═══════════ BANNIÈRE ═══════════ */}
-      <section className="relative overflow-hidden bg-[#141414] text-white">
-        {/* Mur & éclaboussures */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,#2a2a2a_0%,#111_70%)]" />
-        <img src="/da/splash-jaune.svg" alt="" aria-hidden="true" className="absolute -left-16 top-6 w-[420px] opacity-95 rounded-none pointer-events-none" />
-        <img src="/da/splash-orange.svg" alt="" aria-hidden="true" className="absolute left-[30%] -top-24 w-[300px] opacity-90 rounded-none pointer-events-none" />
-        <img src="/da/splash-cyan.svg" alt="" aria-hidden="true" className="absolute left-[42%] top-4 w-[200px] opacity-90 rounded-none pointer-events-none" />
-        <img src="/da/splash-rose.svg" alt="" aria-hidden="true" className="absolute left-[8%] bottom-[-80px] w-[180px] opacity-80 rounded-none pointer-events-none" />
-
-        <div className="relative conteneur grid md:grid-cols-[1.25fr_1fr] items-stretch min-h-[340px]">
-          <div className="py-10 md:py-12 flex flex-col justify-center z-10">
-            <h1 className="font-serif uppercase leading-[0.85] -rotate-3 [text-shadow:4px_4px_0_#000]">
-              <span className="block text-5xl md:text-6xl">Avenue</span>
-              <span className="block text-4xl md:text-5xl">
-                <span className="text-yellow-400">des</span> Créateurs
-              </span>
-            </h1>
-            <div className="mt-5">
-              <span className="bandeau text-base sm:text-lg">Créer • Vendre • Partager • En vidéo</span>
-            </div>
-            <p className="mt-4 text-sm sm:text-base font-semibold uppercase tracking-wide text-white/90">
-              La plateforme qui met les créateurs en lumière
-            </p>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <Link href="/boutique" className="btn-or">
-                Découvrir la boutique <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/live" className="btn-contour-blanc">
-                Voir les vidéos
-                <span className="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-[10px]" aria-hidden="true">▶</span>
-              </Link>
-            </div>
-            <p className="hidden lg:block font-serif uppercase text-lg leading-tight -rotate-12 mt-6 text-white/80 w-32">
-              More creators, less limits
-            </p>
+      {/* ═══════════ BANNIÈRE (pleine largeur, compacte) ═══════════ */}
+      <section className="relative overflow-hidden min-h-[340px]">
+        {PHOTO_BANNIERE && (
+          <div className="hidden lg:block absolute right-0 top-0 h-full w-[300px]">
+            <img src={PHOTO_BANNIERE} alt="" className="w-full h-full object-cover object-top rounded-none" />
+            <div className="absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#141319] to-transparent" />
           </div>
+        )}
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+          <img src="/da/splash-cyan2.svg" alt="" className="absolute left-0 md:left-10 -top-10 w-56 md:w-72 rounded-none" />
+          <img src="/da/splash-violet2.svg" alt="" className="absolute left-40 md:left-72 -top-28 w-64 md:w-80 rounded-none" />
+          <img src="/da/splash-rose3.svg" alt="" className="absolute right-0 md:right-auto md:left-[540px] top-4 w-44 md:w-64 rounded-none" />
+          <img src="/da/splash-jaune.svg" alt="" className="absolute left-20 md:left-36 top-36 w-32 md:w-48 rounded-none" />
+          <img src="/da/splash-bleu2.svg" alt="" className="hidden md:block absolute left-[680px] -top-28 w-48 rounded-none" />
+          <img src="/da/splash-vert.svg" alt="" className="absolute -left-14 top-44 w-40 md:w-48 rounded-none" />
+        </div>
 
-          {/* Photo + stickers */}
-          <div className="relative hidden md:block">
-            <img
-              src={PHOTO_BANNIERE}
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover object-top rounded-none"
-            />
-            <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#141414] to-transparent" />
-            <div className="absolute top-6 -right-2 bg-yellow-400 text-black font-serif uppercase text-sm leading-tight px-4 py-3 rotate-6 shadow-xl max-w-[160px] [clip-path:polygon(4%_0,100%_6%,96%_100%,0_94%)]">
-              Les talents d’aujourd’hui, le monde de demain ♥
-            </div>
-            <div className="absolute bottom-10 right-4 bg-yellow-400 text-black font-serif uppercase text-base leading-tight px-5 py-4 -rotate-6 shadow-xl max-w-[170px] [clip-path:polygon(0_6%,96%_0,100%_92%,5%_100%)]">
-              ♛ Ici les idées deviennent réalité
-            </div>
+        <div className="relative conteneur py-8 md:py-9">
+          <h1 className="leading-[0.86] -rotate-[5deg] origin-left text-center md:text-left">
+            <span className="tag block text-6xl md:text-[92px]">Avenue</span>
+            <span className="tag tag-rose text-4xl md:text-[54px]">des</span>{" "}
+            <span className="tag text-5xl md:text-[84px]">Créateurs</span>
+          </h1>
+          <div className="text-center md:text-left mt-5">
+            <span className="bandeau text-sm md:text-lg">Créer • Vendre • Partager • En vidéo</span>
+          </div>
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-6 max-w-xs sm:max-w-none mx-auto md:mx-0">
+            <Link href="/boutique" className="btn-or px-5 py-2.5 text-sm">Découvrir la boutique →</Link>
+            <Link href="/live" className="btn-contour px-5 py-2.5 text-sm">Voir les vidéos ▶</Link>
+            <Link href="/inscription?role=vendeur" className="btn-violet px-5 py-2.5 text-sm">Je suis créateur ★</Link>
           </div>
         </div>
+        <p aria-hidden="true" className="hidden xl:block absolute right-[340px] bottom-8 font-serif uppercase text-xl leading-none -rotate-[10deg] [text-shadow:2px_2px_0_#000]">
+          More creators<br />less limits
+        </p>
       </section>
 
-      {/* ═══════════ ATOUTS ═══════════ */}
-      <section className="bg-black/50 backdrop-blur-sm border-y border-white/10">
-        <div className="conteneur grid grid-cols-2 md:grid-cols-5 divide-x divide-white/10">
-          {ATOUTS.map((a) => (
-            <div key={a.t} className="flex items-center gap-3 px-3 md:px-5 py-5">
-              <Icone d={a.i} className="w-8 h-8 flex-shrink-0 text-yellow-400" />
-              <div>
-                <p className="text-sm font-bold leading-tight">{a.t}</p>
-                <p className="text-xs text-stone-500">{a.d}</p>
-              </div>
-            </div>
-          ))}
+      {/* ═══════════ NOS CRÉATIONS ═══════════ */}
+      <section className="conteneur pt-10 pb-6">
+        <div className="flex items-end justify-between gap-4 mb-5">
+          <h2 className="titre-section">Nos <span className="text-cyan-400">créations</span></h2>
+          <Link href="/boutique" className="text-sm font-semibold hover:text-cyan-400 whitespace-nowrap">Voir toute la boutique →</Link>
         </div>
+        {loading ? (
+          <p className="text-stone-500 py-10">Chargement…</p>
+        ) : articles.length === 0 ? (
+          <div className="carte p-10 text-center text-stone-400">Les premières créations arrivent bientôt.</div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
+            {articles.map((p, i) => <CarteMini key={p.id} p={p} i={i} nomBoutique={noms[p.seller_id]} />)}
+          </div>
+        )}
       </section>
 
-      {/* ═══════════ VIDÉOS + NOS CRÉATIONS ═══════════ */}
-      <section className="conteneur py-12 grid gap-8 lg:grid-cols-[0.9fr_1fr_2fr] items-start">
-        {/* Intro vidéos */}
-        <div>
-          <div className="flex items-start gap-3">
-            <h2 className="titre-section -rotate-2">Les vidéos des créateurs</h2>
-            <span className="w-14 h-14 rounded-full bg-[#E8175D] text-white flex items-center justify-center flex-shrink-0 shadow-lg" aria-hidden="true">
-              <Icone d="M9 7l8 5-8 5V7Z" className="w-6 h-6 fill-white" />
-            </span>
-          </div>
-          <p className="text-stone-300 mt-5">
-            Découvrez les créateurs, regardez leurs créations en vidéo et achetez en un clic !
-          </p>
-          <Link href="/live" className="btn-noir mt-6">
-            Voir toutes les vidéos <span aria-hidden="true">→</span>
-          </Link>
+      {/* ═══════════ VIDÉOS ═══════════ */}
+      <section className="conteneur py-6">
+        <div className="flex items-end justify-between gap-4 mb-5">
+          <h2 className="titre-section">Les vidéos <span className="text-pink-400">des créateurs</span></h2>
+          <Link href="/live" className="text-sm font-semibold hover:text-cyan-400 whitespace-nowrap">Toutes les vidéos →</Link>
         </div>
-
-        {/* Vidéo à la une */}
-        <Link href="/live" className="relative block rounded-xl overflow-hidden bg-[#2a1640] aspect-[4/5] lg:aspect-auto lg:h-full min-h-[320px] group">
-          {vedette ? (
-            <video
-              src={vedette.video_url}
-              poster={vedette.image_url || undefined}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#5b2a86] via-[#2a1640] to-[#E8175D]" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-          <span className="absolute top-4 left-4 bg-[#E8175D] text-white text-sm font-bold uppercase px-3 py-1.5 rounded-md">▶ Vidéo</span>
-          <p className="absolute bottom-5 right-5 left-5 text-right font-serif uppercase text-2xl text-white -rotate-6 leading-tight">
-            {vedette ? vedette.title : "Bientôt ici : vos vidéos"} ♥
-          </p>
-        </Link>
-
-        {/* Nos créations */}
-        <div>
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <h2 className="titre-section -rotate-1">Nos créations</h2>
-            <Link href="/boutique" className="text-sm font-semibold hover:text-yellow-400 whitespace-nowrap">
-              Voir tout →
-            </Link>
+        {loading ? null : videos.length === 0 ? (
+          <div className="carte p-10 text-center text-stone-400">Les premières vidéos arrivent bientôt.</div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {videos.map((p) => <CarteVideo key={p.id} produit={p} nomBoutique={noms[p.seller_id]} />)}
           </div>
-          {loading ? (
-            <p className="text-stone-500 py-10">Chargement…</p>
-          ) : articles.length === 0 ? (
-            <div className="carte p-10 text-center text-stone-400">Les premières créations arrivent bientôt.</div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {articles.map((p) => <CarteMini key={p.id} p={p} />)}
-            </div>
-          )}
-        </div>
+        )}
       </section>
-
-      {/* ═══════════ DERNIÈRES VIDÉOS ═══════════ */}
-      {autresVideos.length > 0 && (
-        <section className="conteneur pb-6">
-          <h2 className="titre-section -rotate-1 mb-8">Dernières présentations</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {autresVideos.map((p) => (
-              <CarteVideo key={p.id} produit={p} nomBoutique={noms[p.seller_id]} />
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* ═══════════ APPEL AUX CRÉATEURS ═══════════ */}
-      <section className="conteneur mt-12">
-        <div className="relative overflow-hidden rounded-2xl bg-yellow-400 px-8 py-10 md:px-12 text-center text-black">
-          <img src="/da/splash-orange.svg" alt="" aria-hidden="true" className="absolute -left-16 -bottom-20 w-64 opacity-80 rounded-none pointer-events-none" />
-          <img src="/da/splash-cyan.svg" alt="" aria-hidden="true" className="absolute -right-10 -top-16 w-52 opacity-80 rounded-none pointer-events-none" />
-          <div className="relative">
-            <p className="font-serif uppercase text-xl -rotate-2">Vous êtes créateur ?</p>
-            <h2 className="font-serif uppercase text-3xl md:text-4xl mt-2 leading-none">Ouvrez votre boutique</h2>
-            <p className="max-w-xl mx-auto mt-5 font-medium">
-              Créez votre profil, ajoutez jusqu’à 15 articles en boutique et autant de vidéos que vous voulez.
-              Vous ne payez qu’une petite commission quand vous vendez.
-            </p>
-            <Link href="/inscription?role=vendeur" className="btn-noir mt-8">
-              Devenir créateur <span aria-hidden="true">→</span>
-            </Link>
+      <section className="conteneur pt-6">
+        <div className="relative overflow-hidden carte px-6 py-8 md:px-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <img src="/da/splash-violet2.svg" alt="" aria-hidden="true" className="absolute -left-16 -top-24 w-60 rounded-none pointer-events-none" />
+          <img src="/da/splash-cyan2.svg" alt="" aria-hidden="true" className="absolute right-1/3 -bottom-28 w-52 opacity-60 rounded-none pointer-events-none" />
+          <div className="relative md:pl-20">
+            <p className="tag text-3xl md:text-4xl leading-tight [-webkit-text-stroke-width:3px]">Vous créez ? Ouvrez votre boutique</p>
+            <p className="text-stone-300 mt-3 text-sm">15 articles gratuits en boutique, vidéos illimitées, pas d’abonnement : une petite commission par vente.</p>
+          </div>
+          <div className="relative flex flex-wrap gap-3 flex-shrink-0">
+            <Link href="/inscription?role=vendeur" className="btn-violet px-5 py-2.5 text-sm">Devenir créateur</Link>
+            <Link href="/connexion" className="btn-contour px-5 py-2.5 text-sm">J’ai déjà un compte</Link>
           </div>
         </div>
       </section>
