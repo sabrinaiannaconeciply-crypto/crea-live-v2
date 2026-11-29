@@ -13,7 +13,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#F4F2EE] text-stone-900 font-sans antialiased;
+    @apply bg-[#121212] text-white font-sans antialiased;
   }
   ::selection {
     @apply bg-yellow-400 text-black;
@@ -31,16 +31,16 @@
     @apply max-w-6xl mx-auto px-5 md:px-6;
   }
   .titre-page {
-    @apply text-4xl md:text-6xl font-serif text-black uppercase leading-none -rotate-1;
+    @apply text-4xl md:text-5xl font-serif text-white uppercase leading-none -rotate-1 [text-shadow:3px_3px_0_#000];
   }
   .sous-titre {
-    @apply text-stone-600 text-lg mt-4;
+    @apply text-stone-300 text-lg mt-4;
   }
   .titre-section {
-    @apply text-3xl md:text-4xl font-serif text-black uppercase leading-none;
+    @apply text-3xl md:text-4xl font-serif text-white uppercase leading-none [text-shadow:3px_3px_0_#000];
   }
   .surtitre {
-    @apply text-xs font-bold uppercase tracking-[0.2em] text-orange-600;
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-yellow-400;
   }
   /* Bandeau jaune « coup de pinceau » */
   .bandeau {
@@ -50,10 +50,10 @@
 
   /* Cartes */
   .carte {
-    @apply bg-white border border-stone-200 rounded-xl shadow-sm;
+    @apply bg-[#181818]/85 backdrop-blur-sm border border-white/10 rounded-xl shadow-lg shadow-black/40;
   }
   .carte-survol {
-    @apply transition hover:shadow-lg hover:-translate-y-0.5;
+    @apply transition hover:border-yellow-400/60 hover:-translate-y-0.5;
   }
 
   /* Boutons */
@@ -61,44 +61,55 @@
     @apply inline-flex items-center justify-center gap-2 bg-yellow-400 text-black font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-yellow-300 disabled:opacity-40 disabled:cursor-not-allowed;
   }
   .btn-noir {
-    @apply inline-flex items-center justify-center gap-2 bg-black text-white font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-stone-800 disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 bg-white text-black font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-yellow-400 disabled:opacity-40;
   }
   .btn-contour {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-black text-black font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-white text-white font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-white hover:text-black disabled:opacity-40 disabled:cursor-not-allowed;
   }
   .btn-contour-blanc {
     @apply inline-flex items-center justify-center gap-2 border-2 border-white text-white font-bold uppercase tracking-wide px-6 py-3 rounded-md transition hover:bg-white hover:text-black;
   }
   .btn-discret {
-    @apply inline-flex items-center justify-center gap-2 border border-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm font-medium transition hover:border-black hover:text-black;
+    @apply inline-flex items-center justify-center gap-2 border border-white/20 text-stone-200 px-4 py-2 rounded-md text-sm font-medium transition hover:border-yellow-400 hover:text-yellow-400;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center text-sm text-red-600 hover:text-red-700 transition;
+    @apply inline-flex items-center justify-center text-sm text-red-400 hover:text-red-300 transition;
   }
 
   /* Formulaires */
   .label {
-    @apply block text-sm font-medium text-stone-700 mb-1.5;
+    @apply block text-sm font-medium text-stone-300 mb-1.5;
   }
   .champ {
-    @apply w-full bg-white border border-stone-300 rounded-md px-4 py-3 text-stone-900 placeholder-stone-400 transition focus:outline-none focus:border-black focus:ring-2 focus:ring-yellow-400/60;
+    @apply w-full bg-black/50 border border-white/15 rounded-md px-4 py-2.5 text-white placeholder-stone-500 transition focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30;
   }
 
   /* Puces de variantes (S, M, L…) */
   .puce {
-    @apply px-4 py-2 border border-stone-300 bg-white text-stone-800 text-sm font-medium rounded-md transition hover:border-black;
+    @apply px-3.5 py-1.5 border border-white/20 bg-black/30 text-stone-200 text-sm font-medium rounded-md transition hover:border-yellow-400;
   }
   .puce-active {
-    @apply bg-black border-black text-white hover:text-white;
+    @apply bg-yellow-400 border-yellow-400 text-black hover:text-black;
   }
 
   /* Messages */
   .alerte-ok {
-    @apply p-4 rounded-md text-sm bg-emerald-50 text-emerald-800 border border-emerald-200;
+    @apply p-4 rounded-md text-sm bg-emerald-950/70 text-emerald-300 border border-emerald-800;
   }
   .alerte-erreur {
-    @apply p-4 rounded-md text-sm bg-red-50 text-red-800 border border-red-200;
+    @apply p-4 rounded-md text-sm bg-red-950/70 text-red-300 border border-red-800;
   }
+}
+
+/* Fond « mur graffiti » commun à toutes les pages */
+.fond-mur {
+  background-color: #121212;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 199, 44, 0.08), transparent 50%),
+    radial-gradient(ellipse at 100% 60%, rgba(30, 200, 232, 0.07), transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgba(232, 23, 93, 0.07), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 6px),
+    radial-gradient(ellipse at 50% 30%, #262626 0%, #121212 75%);
 }
 
 img {

@@ -75,7 +75,7 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
   return (
     <form onSubmit={enregistrer} className="carte p-6 md:p-8 space-y-5 max-w-2xl">
       <div>
-        <h2 className="font-serif text-2xl text-black">Ma vitrine</h2>
+        <h2 className="font-serif text-2xl text-white">Ma vitrine</h2>
         <p className="text-sm text-stone-500 mt-1">Ces informations sont publiques, sur votre page créateur.</p>
       </div>
       {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
@@ -84,7 +84,7 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
         {apercu ? (
           <img src={apercu} alt="Logo" className="w-20 h-20 rounded-full object-cover border border-yellow-400" />
         ) : (
-          <div className="w-20 h-20 rounded-full bg-stone-100 border border-stone-300 flex items-center justify-center font-serif text-3xl text-black">
+          <div className="w-20 h-20 rounded-full bg-white/5 border border-white/15 flex items-center justify-center font-serif text-3xl text-white">
             {(name || "?").charAt(0).toUpperCase()}
           </div>
         )}
@@ -101,7 +101,7 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
       <div>
         <label htmlFor="b-bio" className="label">Présentation</label>
         <textarea id="b-bio" rows={5} maxLength={800} value={bio} onChange={(e) => setBio(e.target.value)} className="champ" placeholder="Qui êtes-vous, que créez-vous, comment ?" />
-        <p className="text-xs text-stone-600 mt-1 text-right">{bio.length}/800</p>
+        <p className="text-xs text-stone-400 mt-1 text-right">{bio.length}/800</p>
       </div>
       <div className="grid sm:grid-cols-2 gap-5">
         <div>

@@ -12,7 +12,7 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
   return (
     <div className="carte overflow-hidden flex flex-col">
       {p.video_url ? (
-        <div className="bg-black aspect-[9/12] sm:aspect-video">
+        <div className="bg-black aspect-[4/5]">
           <video
             src={p.video_url}
             controls
@@ -24,16 +24,16 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
         </div>
       ) : null}
 
-      <div className="p-6 flex-grow flex flex-col">
-        <div className="flex gap-5 items-start">
+      <div className="p-4 flex-grow flex flex-col">
+        <div className="flex gap-3 items-start">
           {p.image_url ? (
             <img
               src={p.image_url}
               alt={p.title}
-              className="w-20 h-20 object-cover rounded-xl border border-stone-200 flex-shrink-0"
+              className="w-12 h-12 object-cover rounded-lg border border-white/10 flex-shrink-0"
             />
           ) : (
-            <div className="w-20 h-20 bg-stone-100 rounded-xl flex items-center justify-center text-xs text-stone-600 flex-shrink-0">
+            <div className="w-12 h-12 bg-white/5 rounded-lg flex items-center justify-center text-[9px] text-stone-400 flex-shrink-0">
               Sans photo
             </div>
           )}
@@ -41,21 +41,21 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
             {nomBoutique && p.seller_id && (
               <Link
                 href={`/createur/${p.seller_id}`}
-                className="surtitre hover:text-orange-600 transition"
+                className="surtitre text-[10px] hover:text-white transition"
               >
                 {nomBoutique}
               </Link>
             )}
-            <h3 className="font-bold text-lg text-stone-900 leading-tight mt-1">{p.title}</h3>
-            <p className="text-black font-bold text-lg mt-1">{formatPrix(p.price_cents)}</p>
+            <h3 className="font-bold text-base text-white leading-tight mt-0.5 truncate">{p.title}</h3>
+            <p className="text-yellow-400 font-bold text-base">{formatPrix(p.price_cents)}</p>
             <p className="text-xs text-stone-500 mt-1">
               {p.categorie ? `${p.categorie} · ` : ""}
               {typeof p.stock === "number" ? (p.stock > 0 ? `${p.stock} en stock` : "Épuisé") : ""}
             </p>
           </div>
         </div>
-        <div className="mt-6">
-          <AjoutPanier source="video" produit={p} />
+        <div className="mt-4">
+          <AjoutPanier source="video" produit={p} compact />
         </div>
       </div>
     </div>

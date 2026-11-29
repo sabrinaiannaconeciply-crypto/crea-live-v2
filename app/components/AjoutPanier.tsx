@@ -48,10 +48,10 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       {variantes.length > 0 && (
         <div>
-          <p className="text-xs text-stone-500 mb-2 uppercase tracking-wider">Option</p>
+          <p className="text-[10px] text-stone-500 mb-1.5 uppercase tracking-wider">Option</p>
           <div className="flex flex-wrap gap-2">
             {variantes.map((v) => (
               <button
@@ -59,7 +59,7 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
                 type="button"
                 onClick={() => setChoix(v)}
                 aria-pressed={choix === v}
-                className={`puce ${compact ? "px-3 py-1.5 text-xs" : ""} ${choix === v ? "puce-active" : ""}`}
+                className={`puce ${compact ? "px-2.5 py-1 text-xs" : ""} ${choix === v ? "puce-active" : ""}`}
               >
                 {v}
               </button>
@@ -72,14 +72,14 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
         type="button"
         onClick={ajouter}
         disabled={doitChoisir || epuise}
-        className={`btn-or w-full ${compact ? "py-2.5 text-sm" : ""}`}
+        className={`btn-or w-full ${compact ? "px-3 py-2 text-xs" : ""}`}
       >
         {epuise ? "Épuisé" : doitChoisir ? "Choisissez une option" : "Ajouter au panier"}
       </button>
 
       <p
         role="status"
-        className={`text-sm h-5 ${retour ? (retour.ok ? "text-emerald-600" : "text-red-600") : ""}`}
+        className={`text-xs h-4 ${retour ? (retour.ok ? "text-emerald-400" : "text-red-400") : ""}`}
       >
         {retour?.texte}
       </p>

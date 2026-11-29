@@ -58,10 +58,10 @@ export default function VideoPage() {
         <p className="text-stone-500 text-center py-10">Chargement…</p>
       ) : visibles.length === 0 ? (
         <div className="carte p-16 text-center">
-          <p className="text-stone-600 text-lg">Aucune vidéo pour le moment.</p>
+          <p className="text-stone-400 text-lg">Aucune vidéo pour le moment.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {visibles.map((p) => (
             <CarteVideo key={p.id} produit={p} nomBoutique={noms[p.seller_id]} />
           ))}

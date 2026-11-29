@@ -79,9 +79,9 @@ export default function InscriptionPage() {
       <main className="conteneur py-20 flex justify-center">
         <div className="carte w-full max-w-md p-10 text-center">
           <p className="text-5xl mb-4">✉️</p>
-          <h1 className="font-serif text-3xl text-black mb-4">Vérifiez vos e-mails</h1>
-          <p className="text-stone-600">
-            Nous avons envoyé un lien de confirmation à <span className="text-stone-900">{email}</span>.
+          <h1 className="font-serif text-3xl text-white mb-4">Vérifiez vos e-mails</h1>
+          <p className="text-stone-400">
+            Nous avons envoyé un lien de confirmation à <span className="text-white">{email}</span>.
             Cliquez dessus puis connectez-vous
             {role === "vendeur" ? " pour terminer la création de votre boutique." : "."}
           </p>
@@ -110,11 +110,11 @@ export default function InscriptionPage() {
               aria-checked={role === o.v}
               onClick={() => setRole(o.v)}
               className={`carte p-5 text-left transition ${
-                role === o.v ? "border-yellow-400 bg-yellow-50" : "hover:border-stone-400"
+                role === o.v ? "border-yellow-400 bg-yellow-400/10" : "hover:border-white/25"
               }`}
             >
-              <p className={`font-serif text-2xl ${role === o.v ? "text-orange-600" : "text-stone-900"}`}>{o.t}</p>
-              <p className="text-sm text-stone-600 mt-1">{o.d}</p>
+              <p className={`font-serif text-2xl ${role === o.v ? "text-yellow-400" : "text-white"}`}>{o.t}</p>
+              <p className="text-sm text-stone-400 mt-1">{o.d}</p>
             </button>
           ))}
         </div>
@@ -145,7 +145,7 @@ export default function InscriptionPage() {
             <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className="champ" placeholder="••••••••" />
           </div>
 
-          <label className="flex items-start gap-3 text-sm text-stone-600 cursor-pointer">
+          <label className="flex items-start gap-3 text-sm text-stone-400 cursor-pointer">
             <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} className="mt-1 accent-yellow-400" />
             <span>
               J’accepte les conditions d’utilisation
@@ -158,9 +158,9 @@ export default function InscriptionPage() {
           </button>
         </form>
 
-        <p className="text-center text-sm text-stone-600 mt-6">
+        <p className="text-center text-sm text-stone-400 mt-6">
           Déjà un compte ?{" "}
-          <Link href="/connexion" className="text-orange-600 hover:text-orange-600">Se connecter</Link>
+          <Link href="/connexion" className="text-yellow-400 hover:text-yellow-400">Se connecter</Link>
         </p>
       </div>
     </main>

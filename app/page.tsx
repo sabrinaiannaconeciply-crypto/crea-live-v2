@@ -52,7 +52,7 @@ function CarteMini({ p }: { p: any }) {
   };
 
   const classeBouton =
-    "w-9 h-9 flex-shrink-0 rounded-md bg-black text-white flex items-center justify-center hover:bg-yellow-400 hover:text-black transition disabled:opacity-30";
+    "w-9 h-9 flex-shrink-0 rounded-md bg-yellow-400 text-black flex items-center justify-center hover:bg-white transition disabled:opacity-30";
   const iconePanier = ok ? (
     <span className="text-sm font-bold">✓</span>
   ) : (
@@ -61,7 +61,7 @@ function CarteMini({ p }: { p: any }) {
 
   return (
     <div className="flex flex-col">
-      <Link href={`/boutique#article-${p.id}`} className="block bg-stone-200/70 rounded-lg overflow-hidden aspect-square">
+      <Link href={`/boutique#article-${p.id}`} className="block bg-white/5 rounded-lg overflow-hidden aspect-square">
         {p.image_url ? (
           <img src={p.image_url} alt={p.title} className="w-full h-full object-cover rounded-none hover:scale-105 transition duration-300" />
         ) : (
@@ -122,21 +122,21 @@ export default function HomePage() {
         <img src="/da/splash-cyan.svg" alt="" aria-hidden="true" className="absolute left-[42%] top-4 w-[200px] opacity-90 rounded-none pointer-events-none" />
         <img src="/da/splash-rose.svg" alt="" aria-hidden="true" className="absolute left-[8%] bottom-[-80px] w-[180px] opacity-80 rounded-none pointer-events-none" />
 
-        <div className="relative conteneur grid md:grid-cols-[1.25fr_1fr] items-stretch min-h-[520px]">
-          <div className="py-16 md:py-20 flex flex-col justify-center z-10">
+        <div className="relative conteneur grid md:grid-cols-[1.25fr_1fr] items-stretch min-h-[340px]">
+          <div className="py-10 md:py-12 flex flex-col justify-center z-10">
             <h1 className="font-serif uppercase leading-[0.85] -rotate-3 [text-shadow:4px_4px_0_#000]">
-              <span className="block text-6xl sm:text-7xl md:text-8xl">Avenue</span>
-              <span className="block text-5xl sm:text-6xl md:text-7xl">
+              <span className="block text-5xl md:text-6xl">Avenue</span>
+              <span className="block text-4xl md:text-5xl">
                 <span className="text-yellow-400">des</span> Créateurs
               </span>
             </h1>
-            <div className="mt-6">
-              <span className="bandeau text-lg sm:text-2xl">Créer • Vendre • Partager • En vidéo</span>
+            <div className="mt-5">
+              <span className="bandeau text-base sm:text-lg">Créer • Vendre • Partager • En vidéo</span>
             </div>
-            <p className="mt-6 text-base sm:text-lg font-semibold uppercase tracking-wide text-white/90">
+            <p className="mt-4 text-sm sm:text-base font-semibold uppercase tracking-wide text-white/90">
               La plateforme qui met les créateurs en lumière
             </p>
-            <div className="flex flex-wrap gap-4 mt-8">
+            <div className="flex flex-wrap gap-3 mt-6">
               <Link href="/boutique" className="btn-or">
                 Découvrir la boutique <span aria-hidden="true">→</span>
               </Link>
@@ -145,7 +145,7 @@ export default function HomePage() {
                 <span className="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-[10px]" aria-hidden="true">▶</span>
               </Link>
             </div>
-            <p className="hidden lg:block font-serif uppercase text-2xl leading-tight -rotate-12 mt-12 text-white/90 w-40">
+            <p className="hidden lg:block font-serif uppercase text-lg leading-tight -rotate-12 mt-6 text-white/80 w-32">
               More creators, less limits
             </p>
           </div>
@@ -158,10 +158,10 @@ export default function HomePage() {
               className="absolute inset-0 w-full h-full object-cover object-top rounded-none"
             />
             <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-[#141414] to-transparent" />
-            <div className="absolute top-6 -right-2 bg-yellow-400 text-black font-serif uppercase text-lg leading-tight px-5 py-4 rotate-6 shadow-xl max-w-[190px] [clip-path:polygon(4%_0,100%_6%,96%_100%,0_94%)]">
+            <div className="absolute top-6 -right-2 bg-yellow-400 text-black font-serif uppercase text-sm leading-tight px-4 py-3 rotate-6 shadow-xl max-w-[160px] [clip-path:polygon(4%_0,100%_6%,96%_100%,0_94%)]">
               Les talents d’aujourd’hui, le monde de demain ♥
             </div>
-            <div className="absolute bottom-10 right-4 bg-yellow-400 text-black font-serif uppercase text-xl leading-tight px-6 py-5 -rotate-6 shadow-xl max-w-[200px] [clip-path:polygon(0_6%,96%_0,100%_92%,5%_100%)]">
+            <div className="absolute bottom-10 right-4 bg-yellow-400 text-black font-serif uppercase text-base leading-tight px-5 py-4 -rotate-6 shadow-xl max-w-[170px] [clip-path:polygon(0_6%,96%_0,100%_92%,5%_100%)]">
               ♛ Ici les idées deviennent réalité
             </div>
           </div>
@@ -169,11 +169,11 @@ export default function HomePage() {
       </section>
 
       {/* ═══════════ ATOUTS ═══════════ */}
-      <section className="bg-white border-b border-stone-200">
-        <div className="conteneur grid grid-cols-2 md:grid-cols-5 divide-x divide-stone-200">
+      <section className="bg-black/50 backdrop-blur-sm border-y border-white/10">
+        <div className="conteneur grid grid-cols-2 md:grid-cols-5 divide-x divide-white/10">
           {ATOUTS.map((a) => (
             <div key={a.t} className="flex items-center gap-3 px-3 md:px-5 py-5">
-              <Icone d={a.i} className="w-8 h-8 flex-shrink-0 text-black" />
+              <Icone d={a.i} className="w-8 h-8 flex-shrink-0 text-yellow-400" />
               <div>
                 <p className="text-sm font-bold leading-tight">{a.t}</p>
                 <p className="text-xs text-stone-500">{a.d}</p>
@@ -184,16 +184,16 @@ export default function HomePage() {
       </section>
 
       {/* ═══════════ VIDÉOS + NOS CRÉATIONS ═══════════ */}
-      <section className="conteneur py-14 grid gap-10 lg:grid-cols-[0.9fr_1fr_2fr] items-start">
+      <section className="conteneur py-12 grid gap-8 lg:grid-cols-[0.9fr_1fr_2fr] items-start">
         {/* Intro vidéos */}
         <div>
           <div className="flex items-start gap-3">
-            <h2 className="titre-section -rotate-2 text-4xl md:text-5xl">Les vidéos des créateurs</h2>
+            <h2 className="titre-section -rotate-2">Les vidéos des créateurs</h2>
             <span className="w-14 h-14 rounded-full bg-[#E8175D] text-white flex items-center justify-center flex-shrink-0 shadow-lg" aria-hidden="true">
               <Icone d="M9 7l8 5-8 5V7Z" className="w-6 h-6 fill-white" />
             </span>
           </div>
-          <p className="text-stone-700 mt-5">
+          <p className="text-stone-300 mt-5">
             Découvrez les créateurs, regardez leurs créations en vidéo et achetez en un clic !
           </p>
           <Link href="/live" className="btn-noir mt-6">
@@ -228,14 +228,14 @@ export default function HomePage() {
         <div>
           <div className="flex items-end justify-between gap-4 mb-6">
             <h2 className="titre-section -rotate-1">Nos créations</h2>
-            <Link href="/boutique" className="text-sm font-semibold hover:text-orange-600 whitespace-nowrap">
+            <Link href="/boutique" className="text-sm font-semibold hover:text-yellow-400 whitespace-nowrap">
               Voir tout →
             </Link>
           </div>
           {loading ? (
             <p className="text-stone-500 py-10">Chargement…</p>
           ) : articles.length === 0 ? (
-            <div className="carte p-10 text-center text-stone-600">Les premières créations arrivent bientôt.</div>
+            <div className="carte p-10 text-center text-stone-400">Les premières créations arrivent bientôt.</div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {articles.map((p) => <CarteMini key={p.id} p={p} />)}
@@ -248,7 +248,7 @@ export default function HomePage() {
       {autresVideos.length > 0 && (
         <section className="conteneur pb-6">
           <h2 className="titre-section -rotate-1 mb-8">Dernières présentations</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {autresVideos.map((p) => (
               <CarteVideo key={p.id} produit={p} nomBoutique={noms[p.seller_id]} />
             ))}
@@ -257,13 +257,13 @@ export default function HomePage() {
       )}
 
       {/* ═══════════ APPEL AUX CRÉATEURS ═══════════ */}
-      <section className="conteneur mt-14">
-        <div className="relative overflow-hidden rounded-2xl bg-yellow-400 px-8 py-14 md:px-14 text-center">
+      <section className="conteneur mt-12">
+        <div className="relative overflow-hidden rounded-2xl bg-yellow-400 px-8 py-10 md:px-12 text-center text-black">
           <img src="/da/splash-orange.svg" alt="" aria-hidden="true" className="absolute -left-16 -bottom-20 w-64 opacity-80 rounded-none pointer-events-none" />
           <img src="/da/splash-cyan.svg" alt="" aria-hidden="true" className="absolute -right-10 -top-16 w-52 opacity-80 rounded-none pointer-events-none" />
           <div className="relative">
             <p className="font-serif uppercase text-xl -rotate-2">Vous êtes créateur ?</p>
-            <h2 className="font-serif uppercase text-4xl md:text-5xl mt-2 leading-none">Ouvrez votre boutique</h2>
+            <h2 className="font-serif uppercase text-3xl md:text-4xl mt-2 leading-none">Ouvrez votre boutique</h2>
             <p className="max-w-xl mx-auto mt-5 font-medium">
               Créez votre profil, ajoutez jusqu’à 15 articles en boutique et autant de vidéos que vous voulez.
               Vous ne payez qu’une petite commission quand vous vendez.

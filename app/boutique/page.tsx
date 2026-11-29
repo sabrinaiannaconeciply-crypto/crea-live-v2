@@ -77,12 +77,12 @@ export default function BoutiquePage() {
         <p className="text-stone-500 text-center py-10">Chargement des articles…</p>
       ) : filtres.length === 0 ? (
         <div className="carte p-16 text-center">
-          <p className="text-stone-600 text-lg">
+          <p className="text-stone-400 text-lg">
             {products.length === 0 ? "Aucun article publié pour le moment." : "Aucun résultat pour cette recherche."}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
           {filtres.map((p) => (
             <CarteArticle key={p.id} article={p} nomBoutique={noms[p.seller_id]} />
           ))}
