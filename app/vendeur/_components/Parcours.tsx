@@ -79,7 +79,7 @@ export default function Parcours({ boutique, profil, nbArticles, nbVideos, onAll
               <p className={e.ok ? "text-stone-500 line-through" : "text-white"}>{e.t}</p>
               {!e.ok && <p className="text-sm text-stone-500">{e.d}</p>}
             </div>
-            {!e.ok && e.bientot && <span className="text-xs text-stone-500 border border-white/15 rounded-full px-3 py-1">Bientôt</span>}
+            {!e.ok && e.bientot && <span className="text-xs text-stone-500 border border-white/20 rounded-full px-3 py-1">Bientôt</span>}
             {!e.ok && e.action && (
               <button type="button" onClick={e.action} className="btn-discret whitespace-nowrap">{e.cta}</button>
             )}

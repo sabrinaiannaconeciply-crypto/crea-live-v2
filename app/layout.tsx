@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <img src="/da/splash-jaune.svg" alt="" className="absolute -left-24 top-[12%] w-[340px] opacity-25 rounded-none" />
           <img src="/da/splash-cyan.svg" alt="" className="absolute -right-20 top-[30%] w-[300px] opacity-20 rounded-none" />
           <img src="/da/splash-orange.svg" alt="" className="absolute left-[38%] -bottom-24 w-[320px] opacity-20 rounded-none" />
-          <img src="/da/splash-rose.svg" alt="" className="absolute right-[18%] -top-20 w-[220px] opacity-15 rounded-none" />
+          <img src="/da/splash-rose.svg" alt="" className="absolute right-[18%] -top-20 w-[220px] opacity-20 rounded-none" />
         </div>
         <Header />
         <div className="flex-grow">{children}</div>

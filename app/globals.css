@@ -50,7 +50,7 @@
 
   /* Cartes */
   .carte {
-    @apply bg-[#181818]/85 backdrop-blur-sm border border-white/10 rounded-xl shadow-lg shadow-black/40;
+    @apply bg-[#181818]/80 backdrop-blur-sm border border-white/10 rounded-xl shadow-lg shadow-black/40;
   }
   .carte-survol {
     @apply transition hover:border-yellow-400/60 hover:-translate-y-0.5;
@@ -81,7 +81,7 @@
     @apply block text-sm font-medium text-stone-300 mb-1.5;
   }
   .champ {
-    @apply w-full bg-black/50 border border-white/15 rounded-md px-4 py-2.5 text-white placeholder-stone-500 transition focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30;
+    @apply w-full bg-black/50 border border-white/20 rounded-md px-4 py-2.5 text-white placeholder-stone-500 transition focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/30;
   }
 
   /* Puces de variantes (S, M, L…) */

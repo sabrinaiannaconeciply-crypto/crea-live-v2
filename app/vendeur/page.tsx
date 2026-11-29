@@ -109,7 +109,7 @@ export default function VendeurPage() {
   }
 
   const ONGLETS: { id: Onglet; label: string }[] = [
-    { id: "articles", label: `Boutique (${articles.length}/15)` },
+    { id: "articles", label: `Boutique (${articles.length}/20)` },
     { id: "videos", label: `Vidéos (${videos.length})` },
     { id: "ventes", label: "Ventes" },
     { id: "boutique", label: "Ma vitrine" },
@@ -122,7 +122,7 @@ export default function VendeurPage() {
           {boutique.logo_url ? (
             <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-yellow-400" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/15 flex items-center justify-center font-serif text-2xl text-white">
+            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/20 flex items-center justify-center font-serif text-2xl text-white">
               {boutique.name.charAt(0).toUpperCase()}
             </div>
           )}

@@ -116,7 +116,7 @@ export default function PanierPage() {
                     Retirer
                   </button>
                 </div>
-                <div className="flex items-center border border-white/15 rounded-full">
+                <div className="flex items-center border border-white/20 rounded-full">
                   <button
                     type="button"
                     aria-label="Diminuer"

@@ -171,7 +171,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
                     min={0}
                     defaultValue={a.stock ?? 0}
                     onBlur={(e) => majStock(a, e.target.value)}
-                    className="w-16 mt-1 bg-white/5 border border-white/15 rounded-lg px-2 py-1 text-white text-center"
+                    className="w-16 mt-1 bg-white/5 border border-white/20 rounded-lg px-2 py-1 text-white text-center"
                   />
                 </label>
                 <div className="flex flex-col items-end gap-1">
