@@ -10,6 +10,7 @@ export default function BoutiquePage() {
   const [noms, setNoms] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [recherche, setRecherche] = useState("");
+  const [categorie, setCategorie] = useState("Toutes");
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -26,15 +27,20 @@ export default function BoutiquePage() {
     fetchProducts();
   }, []);
 
+  const categories = ["Toutes"].concat(
+    Array.from(new Set(products.map((p) => p.categorie).filter(Boolean))) as string[]
+  );
   const q = recherche.trim().toLowerCase();
+  const parCategorie =
+    categorie === "Toutes" ? products : products.filter((p) => p.categorie === categorie);
   const filtres = q
-    ? products.filter(
+    ? parCategorie.filter(
         (p) =>
           (p.title || "").toLowerCase().includes(q) ||
           (p.description || "").toLowerCase().includes(q) ||
           (noms[p.seller_id] || "").toLowerCase().includes(q)
       )
-    : products;
+    : parCategorie;
 
   return (
     <main className="conteneur py-16">
@@ -51,6 +57,21 @@ export default function BoutiquePage() {
           className="champ md:max-w-xs"
         />
       </div>
+
+      {categories.length > 2 && (
+        <div className="flex flex-wrap gap-2 mb-10">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategorie(c)}
+              className={`puce rounded-full ${categorie === c ? "puce-active" : ""}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <p className="text-stone-500 text-center py-10">Chargement des articles…</p>

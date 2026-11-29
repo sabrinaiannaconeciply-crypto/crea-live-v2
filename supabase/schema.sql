@@ -43,6 +43,8 @@ create table if not exists public.shops (
 -- ----------------------------------------------------------------
 alter table public.articles add column if not exists stock integer not null default 1;
 alter table public.articles add column if not exists description text;
+alter table public.articles add column if not exists categorie text;
+alter table public.articles add column if not exists variantes text[] not null default '{}';
 
 -- ----------------------------------------------------------------
 -- 4. COMMANDES (écrites uniquement par le webhook Stripe)

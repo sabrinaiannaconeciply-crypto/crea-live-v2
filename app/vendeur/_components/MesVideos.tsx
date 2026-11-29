@@ -4,13 +4,9 @@ import { useState } from "react";
 import { supabase, envoyerFichier, TAILLE_MAX_FICHIER } from "../../../lib/supabase";
 import { formatPrix, prixEnCentimes } from "../../../lib/format";
 import { CATEGORIES } from "./FicheBoutique";
+import ChoixVariantes from "./ChoixVariantes";
 
 type Props = { userId: string; videos: any[]; onChange: () => void };
-
-const PRESETS: Record<string, string[]> = {
-  "Tailles S → XL": ["S", "M", "L", "XL"],
-  "Tailles 36 → 44": ["36", "38", "40", "42", "44"],
-};
 
 /** Vidéos shoppables : pas de limite (table live_stock). */
 export default function MesVideos({ userId, videos, onChange }: Props) {
@@ -19,7 +15,6 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
   const [stock, setStock] = useState("1");
   const [categorie, setCategorie] = useState(CATEGORIES[0]);
   const [variantes, setVariantes] = useState<string[]>([]);
-  const [nouvelle, setNouvelle] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [video, setVideo] = useState<File | null>(null);
   const [etape, setEtape] = useState(""); // texte affiché pendant l'envoi
@@ -27,12 +22,6 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
   const [cleFichiers, setCleFichiers] = useState(0);
 
   const envoi = etape !== "";
-
-  const ajouterVariante = () => {
-    const v = nouvelle.trim();
-    if (v && !variantes.includes(v)) setVariantes([...variantes, v]);
-    setNouvelle("");
-  };
 
   const publier = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,41 +126,7 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
           </select>
         </div>
 
-        <div>
-          <p className="label">Options (tailles, couleurs, parfums…)</p>
-          {variantes.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-3">
-              {variantes.map((v) => (
-                <button key={v} type="button" onClick={() => setVariantes(variantes.filter((x) => x !== v))} className="puce puce-active text-xs px-3 py-1" title="Retirer">
-                  {v} ✕
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={nouvelle}
-              onChange={(e) => setNouvelle(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  ajouterVariante();
-                }
-              }}
-              placeholder="Ex. : M, Rouge, Vanille…"
-              className="champ"
-            />
-            <button type="button" onClick={ajouterVariante} className="btn-discret whitespace-nowrap">+ Ajouter</button>
-          </div>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {Object.keys(PRESETS).map((k) => (
-              <button key={k} type="button" onClick={() => setVariantes(PRESETS[k])} className="text-xs text-stone-500 hover:text-amber-500 underline underline-offset-2">
-                {k}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ChoixVariantes variantes={variantes} onChange={setVariantes} />
 
         <div>
           <label htmlFor="v-img" className="label">Photo du produit (miniature)</label>

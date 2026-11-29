@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { supabase, envoyerFichier } from "../../../lib/supabase";
 import { formatPrix, prixEnCentimes } from "../../../lib/format";
+import { CATEGORIES } from "./FicheBoutique";
+import ChoixVariantes from "./ChoixVariantes";
 
 export const LIMITE_ARTICLES = 15;
 
@@ -15,6 +17,8 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("1");
   const [file, setFile] = useState<File | null>(null);
+  const [categorie, setCategorie] = useState(CATEGORIES[0]);
+  const [variantes, setVariantes] = useState<string[]>([]);
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null);
   const [cleFichier, setCleFichier] = useState(0); // pour vider le champ fichier
@@ -48,6 +52,8 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
         price_cents: cents,
         stock: Math.max(0, parseInt(stock) || 0),
         image_url: imageUrl,
+        categorie,
+        variantes,
         status: "published",
       });
       if (error) throw new Error(error.message);
@@ -55,6 +61,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
       setDescription("");
       setPrice("");
       setStock("1");
+      setVariantes([]);
       setFile(null);
       setCleFichier((k) => k + 1);
       setMessage({ texte: "Article publié dans la boutique !", ok: true });
@@ -116,6 +123,13 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
           </div>
         </div>
         <div>
+          <label htmlFor="a-cat" className="label">Catégorie</label>
+          <select id="a-cat" value={categorie} onChange={(e) => setCategorie(e.target.value)} className="champ">
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <ChoixVariantes variantes={variantes} onChange={setVariantes} />
+        <div>
           <label htmlFor="a-img" className="label">Photo</label>
           <input key={cleFichier} id="a-img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700" />
         </div>
@@ -142,6 +156,9 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
                 <div className="flex-grow min-w-0">
                   <p className="text-white truncate">{a.title}</p>
                   <p className="text-sm text-amber-500">{formatPrix(a.price_cents)}</p>
+                  {Array.isArray(a.variantes) && a.variantes.length > 0 && (
+                    <p className="text-xs text-stone-500">Options : {a.variantes.join(", ")}</p>
+                  )}
                   <span className={`text-xs ${a.status === "published" ? "text-emerald-400" : "text-stone-500"}`}>
                     {a.status === "published" ? "● En ligne" : "○ Masqué"}
                   </span>
