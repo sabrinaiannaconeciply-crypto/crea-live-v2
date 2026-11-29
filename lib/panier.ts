@@ -94,3 +94,8 @@ export const compterArticles = (): number =>
 
 export const totalPanier = (): number =>
   getPanier().reduce((total, item) => total + item.price_cents * item.quantite, 0);
+
+/** Retire du panier tous les articles d'un créateur (après paiement chez lui). */
+export const retirerVendeur = (sellerId: string) => {
+  savePanier(getPanier().filter((a) => (a.seller_id || "") !== sellerId));
+};

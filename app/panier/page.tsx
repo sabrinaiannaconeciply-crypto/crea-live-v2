@@ -7,6 +7,7 @@ import {
   changerQuantite,
   retirerDuPanier,
   viderPanier,
+  retirerVendeur,
   ArticlePanier,
 } from "../../lib/panier";
 import { formatPrix } from "../../lib/format";
@@ -26,7 +27,8 @@ export default function PanierPage() {
   const [shops, setShops] = useState<Record<string, any>>({});
   const [modes, setModes] = useState<Record<string, ModeLivraison>>({});
   const [pret, setPret] = useState(false);
-  const [paiement, setPaiement] = useState(false);
+  const [paiement, setPaiement] = useState<string | null>(null);
+  const [actifs, setActifs] = useState<Record<string, boolean>>({});
   const [erreur, setErreur] = useState("");
   const [statut, setStatut] = useState<"succes" | "annule" | null>(null);
 
@@ -36,7 +38,9 @@ export default function PanierPage() {
     // Retour de Stripe : ?paiement=succes ou ?paiement=annule
     const p = new URLSearchParams(window.location.search).get("paiement");
     if (p === "succes") {
-      viderPanier();
+      const v = new URLSearchParams(window.location.search).get("vendeur");
+      if (v) retirerVendeur(v);
+      else viderPanier();
       setStatut("succes");
     } else if (p === "annule") {
       setStatut("annule");
@@ -66,6 +70,16 @@ export default function PanierPage() {
         (data || []).forEach((s: any) => (res[String(s.id)] = s));
         setShops(res);
       });
+    // Seuls les créateurs dont l'identité est vérifiée par Stripe peuvent encaisser
+    supabase
+      .from("paiements_vendeurs")
+      .select("seller_id, paiements_actifs")
+      .in("seller_id", cleIds.split(","))
+      .then(({ data }) => {
+        const res: Record<string, boolean> = {};
+        (data || []).forEach((r: any) => (res[String(r.seller_id)] = !!r.paiements_actifs));
+        setActifs(res);
+      });
   }, [cleIds]);
 
   // Regroupe les articles par créateur
@@ -94,18 +108,18 @@ export default function PanierPage() {
   const total = sousTotal + port;
   const nb = panier.reduce((t, a) => t + a.quantite, 0);
 
-  const payer = async () => {
+  // Un paiement par créateur : l'argent va directement chez lui
+  const payer = async (g: Groupe) => {
     setErreur("");
-    setPaiement(true);
+    setPaiement(g.sellerId);
     try {
-      const livraisons: Record<string, ModeLivraison> = {};
-      groupes.forEach((g) => (livraisons[g.sellerId] = modeDe(g)));
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: panier.map((a) => ({ id: a.id, source: a.source, variante: a.variante, quantite: a.quantite })),
-          livraisons,
+          vendeur: g.sellerId,
+          items: g.articles.map((a) => ({ id: a.id, source: a.source, variante: a.variante, quantite: a.quantite })),
+          livraisons: { [g.sellerId]: modeDe(g) },
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -117,7 +131,7 @@ export default function PanierPage() {
     } catch {
       setErreur("Connexion impossible. Vérifiez votre réseau et réessayez.");
     }
-    setPaiement(false);
+    setPaiement(null);
   };
 
   return (
@@ -215,6 +229,21 @@ export default function PanierPage() {
                       <p className="text-xs text-stone-400 mt-2">À retirer : {g.livraison.adresseBoutique}</p>
                     )}
                   </fieldset>
+                  <div className="px-5 py-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-bold">
+                      Total {g.nom} :{" "}
+                      <span className="text-cyan-400">
+                        {formatPrix(g.articles.reduce((t, a) => t + a.price_cents * a.quantite, 0) + portGroupe(g, mode))}
+                      </span>
+                    </p>
+                    {g.sellerId && actifs[g.sellerId] ? (
+                      <button type="button" onClick={() => payer(g)} disabled={!!paiement} className="btn-or">
+                        {paiement === g.sellerId ? "Ouverture du paiement…" : groupes.length > 1 ? `Payer ${g.nom}` : "Passer au paiement"}
+                      </button>
+                    ) : (
+                      <p className="text-sm text-stone-400">Ce créateur n’a pas encore activé ses paiements.</p>
+                    )}
+                  </div>
                 </section>
               );
             })}
@@ -235,9 +264,21 @@ export default function PanierPage() {
               <span className="text-cyan-400">{formatPrix(total)}</span>
             </div>
             {erreur && <div className="alerte-erreur mb-4">{erreur}</div>}
-            <button type="button" onClick={payer} disabled={paiement} className="btn-or w-full">
-              {paiement ? "Ouverture du paiement…" : "Passer au paiement"}
-            </button>
+            {groupes.length > 1 ? (
+              <p className="text-sm text-stone-300 mb-2">
+                Tu achètes chez {groupes.length} créateurs : tu paies chacun séparément, avec le bouton sous sa boutique. Chacun
+                t’envoie son colis.
+              </p>
+            ) : (
+              groupes[0] &&
+              (groupes[0].sellerId && actifs[groupes[0].sellerId] ? (
+                <button type="button" onClick={() => payer(groupes[0])} disabled={!!paiement} className="btn-or w-full">
+                  {paiement ? "Ouverture du paiement…" : "Passer au paiement"}
+                </button>
+              ) : (
+                <p className="text-sm text-stone-400">Ce créateur n’a pas encore activé ses paiements.</p>
+              ))
+            )}
             <p className="text-xs text-stone-500 text-center mt-3">Paiement sécurisé par Stripe · Carte & Bancontact</p>
             <button type="button" onClick={viderPanier} className="btn-danger w-full mt-5">
               Vider le panier

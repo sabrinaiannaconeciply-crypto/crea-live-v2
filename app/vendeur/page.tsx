@@ -10,6 +10,7 @@ import FicheBoutique from "./_components/FicheBoutique";
 import MesArticles from "./_components/MesArticles";
 import MesVideos from "./_components/MesVideos";
 import MesVentes from "./_components/MesVentes";
+import MesPaiements, { EtatPaiements } from "./_components/MesPaiements";
 import BoutonPartager from "../components/BoutonPartager";
 
 export default function VendeurPage() {
@@ -21,6 +22,7 @@ export default function VendeurPage() {
   const [videos, setVideos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [onglet, setOnglet] = useState<Onglet>("articles");
+  const [paiements, setPaiements] = useState<EtatPaiements>("aucun");
 
   // Pour « Devenir créateur »
   const [nomBoutique, setNomBoutique] = useState("");
@@ -48,7 +50,15 @@ export default function VendeurPage() {
     setProfil(p);
     setBoutique(b);
     if (!b && user.user_metadata?.shop_name) setNomBoutique(user.user_metadata.shop_name);
-    if (p?.role === "vendeur") await chargerProduits(user.id);
+    if (p?.role === "vendeur") {
+      await chargerProduits(user.id);
+      const { data: pv } = await supabase
+        .from("paiements_vendeurs")
+        .select("paiements_actifs, infos_envoyees")
+        .eq("seller_id", user.id)
+        .maybeSingle();
+      setPaiements(!pv ? "aucun" : pv.paiements_actifs ? "actif" : pv.infos_envoyees ? "verification" : "incomplet");
+    }
     setLoading(false);
   }, [router, chargerProduits]);
 
@@ -59,7 +69,7 @@ export default function VendeurPage() {
   // Lien direct vers un onglet : /vendeur?onglet=boutique
   useEffect(() => {
     const o = new URLSearchParams(window.location.search).get("onglet");
-    if (o === "boutique" || o === "articles" || o === "videos" || o === "ventes") setOnglet(o);
+    if (o === "boutique" || o === "articles" || o === "videos" || o === "ventes" || o === "paiements") setOnglet(o);
   }, []);
 
   /** Transforme un compte acheteur en compte créateur. */
@@ -119,10 +129,11 @@ export default function VendeurPage() {
   }
 
   const ONGLETS: { id: Onglet; label: string }[] = [
-    { id: "articles", label: `Boutique (${articles.length}/20)` },
+    { id: "articles", label: `Boutique (${articles.length}/15)` },
     { id: "videos", label: `Vidéos (${videos.length})` },
     { id: "ventes", label: "Ventes" },
     { id: "boutique", label: "Ma vitrine" },
+    { id: "paiements", label: paiements === "actif" ? "Paiements ✓" : "Paiements" },
   ];
 
   return (
@@ -157,6 +168,7 @@ export default function VendeurPage() {
         profil={profil}
         nbArticles={articles.length}
         nbVideos={videos.length}
+        paiementsActifs={paiements === "actif"}
         onAller={setOnglet}
       />
 
@@ -184,6 +196,7 @@ export default function VendeurPage() {
         <MesVideos userId={userId} videos={videos} onChange={() => chargerProduits(userId)} />
       )}
       {userId && onglet === "ventes" && <MesVentes userId={userId} />}
+      {userId && onglet === "paiements" && <MesPaiements etat={paiements} onChange={setPaiements} />}
       {userId && onglet === "boutique" && (
         <FicheBoutique
           key={boutique.id}

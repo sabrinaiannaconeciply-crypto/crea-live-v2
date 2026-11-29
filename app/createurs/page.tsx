@@ -13,14 +13,19 @@ export default function CreateursPage() {
   const [apercus, setApercus] = useState<Record<string, string[]>>({});
   const [nbArticles, setNbArticles] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [verifies, setVerifies] = useState<Record<string, boolean>>({});
   const [categorie, setCategorie] = useState("Tous");
 
   useEffect(() => {
     const charger = async () => {
-      const [s, a] = await Promise.all([
+      const [s, a, pv] = await Promise.all([
         supabase.from("shops").select("*").order("created_at", { ascending: false }),
         supabase.from("articles").select("id,seller_id,image_url").eq("status", "published").order("created_at", { ascending: false }),
+        supabase.from("paiements_vendeurs").select("seller_id, paiements_actifs"),
       ]);
+      const ok: Record<string, boolean> = {};
+      (pv.data || []).forEach((r: any) => (ok[String(r.seller_id)] = !!r.paiements_actifs));
+      setVerifies(ok);
       const photos: Record<string, string[]> = {};
       const compte: Record<string, number> = {};
       (a.data || []).forEach((p: any) => {
@@ -82,7 +87,10 @@ export default function CreateursPage() {
                         {String(b.name || "?").charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <p className="font-bold mt-3 truncate">{b.name}</p>
+                    <p className="font-bold mt-3 truncate">
+                      {b.name}
+                      {verifies[String(b.id)] && <span className="text-emerald-300 ml-1.5" title="Identité vérifiée par Stripe">✓</span>}
+                    </p>
                     <p className="text-[11px] font-bold uppercase tracking-[0.15em] mt-0.5 truncate" style={{ color: c }}>
                       {[b.categorie, b.city].filter(Boolean).join(" · ") || `${nb} création${nb > 1 ? "s" : ""}`}
                     </p>

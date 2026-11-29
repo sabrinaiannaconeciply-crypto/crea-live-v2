@@ -19,16 +19,19 @@ export default function PageCreateur() {
   const [articles, setArticles] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [verifie, setVerifie] = useState(false);
   const { user } = useCompte();
 
   useEffect(() => {
     if (!id) return;
     const charger = async () => {
-      const [b, a, v] = await Promise.all([
+      const [b, a, v, pv] = await Promise.all([
         chargerBoutique(id),
         supabase.from("articles").select("*").eq("seller_id", id).eq("status", "published").order("created_at", { ascending: false }),
         supabase.from("live_stock").select("*").eq("seller_id", id).eq("status", "actif").order("created_at", { ascending: false }),
+        supabase.from("paiements_vendeurs").select("paiements_actifs").eq("seller_id", id).maybeSingle(),
       ]);
+      setVerifie(!!(pv.data as any)?.paiements_actifs);
       setBoutique(b);
       setArticles(a.data || []);
       setVideos(v.data || []);
@@ -112,6 +115,11 @@ export default function PageCreateur() {
           <div className="flex-1 md:pb-2">
             {infos && <p className="surtitre">{infos}</p>}
             <h1 className="tag text-4xl md:text-6xl leading-[0.95] -rotate-2 mt-1">{boutique.name}</h1>
+            {verifie && (
+              <p className="inline-flex items-center gap-1.5 mt-3 text-xs font-bold uppercase tracking-[0.12em] text-emerald-300 border border-emerald-400/60 rounded-full px-3 py-1">
+                ✓ Identité vérifiée
+              </p>
+            )}
             {(boutique as any).adresse_boutique && (
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((boutique as any).adresse_boutique)}`}

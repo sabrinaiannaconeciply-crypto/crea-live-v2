@@ -17,6 +17,7 @@ type Commande = {
   suivi: string | null;
   transporteur: string | null;
   expedieLe: string | null;
+  rembourseLe: string | null;
 };
 
 const formatAdresse = (nom: string | null, a: any) =>
@@ -63,6 +64,7 @@ export default function MesVentes({ userId }: { userId: string }) {
         suivi: v.tracking_number || null,
         transporteur: v.transporteur || null,
         expedieLe: v.shipped_at || null,
+        rembourseLe: v.rembourse_le || null,
       };
       commandes.push(c);
     }
@@ -71,7 +73,7 @@ export default function MesVentes({ userId }: { userId: string }) {
 
   const articles = ventes.filter((v) => v.source !== "livraison");
   const chiffre = articles.reduce((t, v) => t + (v.unit_price_cents || 0) * (v.quantity || 1), 0);
-  const aExpedier = commandes.filter((c) => !c.expedieLe && c.livraison !== "retrait").length;
+  const aExpedier = commandes.filter((c) => !c.expedieLe && !c.rembourseLe && c.livraison !== "retrait").length;
 
   if (loading) return <p className="text-stone-400">Chargement…</p>;
 
@@ -171,7 +173,11 @@ function FicheExpedition({ c, onExpedie }: { c: Commande; onExpedie: () => void 
           </ul>
           {c.livraison && <p className="text-xs text-stone-400 mt-1">Livraison : {LIBELLES_LIVRAISON[c.livraison]}</p>}
         </div>
-        {c.expedieLe ? (
+        {c.rembourseLe ? (
+          <span className="text-xs font-bold uppercase tracking-wide bg-red-950/70 text-red-300 border border-red-800 rounded-full px-3 py-1">
+            Remboursée (pas de suivi à temps)
+          </span>
+        ) : c.expedieLe ? (
           <span className="text-xs font-bold uppercase tracking-wide bg-emerald-950/70 text-emerald-300 border border-emerald-800 rounded-full px-3 py-1">
             {c.livraison === "retrait" ? "Remise au client ✓" : "Expédiée ✓"}
           </span>
@@ -182,7 +188,11 @@ function FicheExpedition({ c, onExpedie }: { c: Commande; onExpedie: () => void 
         )}
       </div>
 
-      {c.expedieLe ? (
+      {c.rembourseLe ? (
+        <p className="text-sm text-stone-400 mt-3">
+          Aucun numéro de suivi n’a été ajouté dans les 5 jours ouvrables : le client a été remboursé automatiquement. N’envoie pas ce colis.
+        </p>
+      ) : c.expedieLe ? (
         c.suivi && c.suivi !== "RETRAIT" && (
           <p className="text-sm text-stone-300 mt-3">
             Suivi {nomTransporteur(c.transporteur)} : <span className="font-mono">{c.suivi}</span>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../../../lib/supabase";
+import { COMMISSION, supabaseAdmin } from "../../../lib/serveur";
 import { infosLivraison, prixLivraison, ModeLivraison, LIBELLES_LIVRAISON } from "../../../lib/livraison";
 
 export const runtime = "nodejs";
@@ -52,6 +53,27 @@ export async function POST(req: Request) {
       demandes.set(cle, { id, source, variante, quantite: (avant?.quantite || 0) + quantite });
     }
 
+    // Un paiement = un créateur : l'argent va directement sur SON compte Stripe
+    const vendeur = String(body?.vendeur ?? "");
+    if (!ID_VALIDE.test(vendeur)) {
+      return NextResponse.json({ error: "Choisissez la boutique à payer." }, { status: 400 });
+    }
+    const admin = supabaseAdmin();
+    if (!admin) {
+      return NextResponse.json({ error: "Le paiement n’est pas encore activé sur le site." }, { status: 503 });
+    }
+    const { data: compteVendeur } = await admin
+      .from("paiements_vendeurs")
+      .select("stripe_account_id, paiements_actifs")
+      .eq("seller_id", vendeur)
+      .maybeSingle();
+    if (!compteVendeur?.stripe_account_id || !compteVendeur.paiements_actifs) {
+      return NextResponse.json(
+        { error: "Ce créateur n’a pas encore activé ses paiements. Ses articles ne peuvent pas encore être achetés." },
+        { status: 409 }
+      );
+    }
+
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: false },
     });
@@ -90,6 +112,9 @@ export async function POST(req: Request) {
           { error: "Un article de votre panier n’est plus disponible. Retirez-le puis réessayez." },
           { status: 400 }
         );
+      }
+      if (String(p.seller_id || "") !== vendeur) {
+        return NextResponse.json({ error: "Panier invalide." }, { status: 400 });
       }
 
       const variantes: string[] = Array.isArray(p.variantes) ? p.variantes.filter(Boolean) : [];
@@ -174,19 +199,42 @@ export async function POST(req: Request) {
       });
     }
 
+    // Commission de la plateforme : 5 % des articles uniquement (jamais sur le port)
+    const totalArticles = Array.from(demandes.values()).reduce(
+      (t, d) => t + produits[`${d.source}|${d.id}`].price_cents * d.quantite,
+      0
+    );
+    const commission = Math.round(totalArticles * COMMISSION);
+
     const stripe = new Stripe(cleStripe, { apiVersion: "2024-06-20" as any });
     const origin = new URL(req.url).origin;
+    const modeVendeur = modesChoisis[vendeur] || "point";
 
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card", "bancontact"],
-      line_items: lineItems,
-      mode: "payment",
-      locale: "fr",
-      shipping_address_collection: { allowed_countries: ["BE", "FR", "LU", "NL"] },
-      metadata: { livraisons: JSON.stringify(modesChoisis).slice(0, 490) },
-      success_url: `${origin}/panier?paiement=succes`,
-      cancel_url: `${origin}/panier?paiement=annule`,
-    });
+    // Paiement direct sur le compte du créateur (il est le vendeur ; il gère remboursements et litiges).
+    // Les moyens de paiement (carte, Bancontact…) sont ceux activés sur son compte Stripe.
+    const session = await stripe.checkout.sessions.create(
+      {
+        line_items: lineItems,
+        mode: "payment",
+        locale: "fr",
+        phone_number_collection: { enabled: true },
+        ...(modeVendeur === "retrait"
+          ? {}
+          : { shipping_address_collection: { allowed_countries: ["BE", "FR", "LU", "NL"] } }),
+        payment_intent_data: {
+          application_fee_amount: commission,
+          metadata: { seller_id: vendeur, plateforme: "avenue-des-createurs" },
+        },
+        metadata: {
+          livraisons: JSON.stringify(modesChoisis).slice(0, 490),
+          seller_id: vendeur,
+          commission: String(commission),
+        },
+        success_url: `${origin}/panier?paiement=succes&vendeur=${vendeur}`,
+        cancel_url: `${origin}/panier?paiement=annule`,
+      },
+      { stripeAccount: compteVendeur.stripe_account_id }
+    );
 
     return NextResponse.json({ url: session.url });
   } catch (err) {

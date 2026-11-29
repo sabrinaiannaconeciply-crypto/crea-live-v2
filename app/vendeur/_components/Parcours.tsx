@@ -1,18 +1,19 @@
 import Link from "next/link";
 import type { Boutique, Profil } from "../../../lib/compte";
 
-export type Onglet = "boutique" | "articles" | "videos" | "ventes";
+export type Onglet = "boutique" | "articles" | "videos" | "ventes" | "paiements";
 
 type Props = {
   boutique: Boutique | null;
   profil: Profil | null;
   nbArticles: number;
   nbVideos: number;
+  paiementsActifs: boolean;
   onAller: (o: Onglet) => void;
 };
 
 /** Le parcours d'ouverture de boutique, étape par étape. */
-export default function Parcours({ boutique, profil, nbArticles, nbVideos, onAller }: Props) {
+export default function Parcours({ boutique, profil, nbArticles, nbVideos, paiementsActifs, onAller }: Props) {
   const etapes = [
     {
       t: "Créer mon compte créateur",
@@ -42,14 +43,15 @@ export default function Parcours({ boutique, profil, nbArticles, nbVideos, onAll
     },
     {
       t: "Recevoir mes paiements",
-      d: "Connexion de votre compte bancaire via Stripe.",
-      ok: false,
-      bientot: true,
+      d: "Vérification d’identité et compte bancaire, via Stripe.",
+      ok: paiementsActifs,
+      action: () => onAller("paiements"),
+      cta: "Activer mes paiements",
     },
   ];
 
   const faites = etapes.filter((e) => e.ok).length;
-  const total = etapes.filter((e) => !e.bientot).length;
+  const total = etapes.length;
   if (faites >= total) return null; // Parcours terminé : on le masque
 
   return (
@@ -79,7 +81,6 @@ export default function Parcours({ boutique, profil, nbArticles, nbVideos, onAll
               <p className={e.ok ? "text-stone-500 line-through" : "text-white"}>{e.t}</p>
               {!e.ok && <p className="text-sm text-stone-500">{e.d}</p>}
             </div>
-            {!e.ok && e.bientot && <span className="text-xs text-stone-500 border border-white/20 rounded-full px-3 py-1">Bientôt</span>}
             {!e.ok && e.action && (
               <button type="button" onClick={e.action} className="btn-discret whitespace-nowrap">{e.cta}</button>
             )}
