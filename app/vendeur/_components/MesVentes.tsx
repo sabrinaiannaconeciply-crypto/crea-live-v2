@@ -33,7 +33,7 @@ export default function MesVentes({ userId }: { userId: string }) {
       <div className="grid sm:grid-cols-3 gap-5 mb-8">
         <div className="carte p-6">
           <p className="text-sm text-stone-500">Chiffre d’affaires</p>
-          <p className="font-serif text-3xl text-amber-500 mt-1">{formatPrix(total)}</p>
+          <p className="font-serif text-3xl text-white mt-1">{formatPrix(total)}</p>
         </div>
         <div className="carte p-6">
           <p className="text-sm text-stone-500">Articles vendus</p>
@@ -49,6 +49,12 @@ export default function MesVentes({ userId }: { userId: string }) {
         </div>
       </div>
 
+      {ventes.length > 0 && (
+        <p className="text-sm text-cyan-400 mb-4">
+          {ventes.length === 1 ? "Ta première vente, félicitations ! 🎉" : "Bravo pour tes ventes, continue comme ça ✨"}
+        </p>
+      )}
+
       {indispo || ventes.length === 0 ? (
         <div className="carte p-12 text-center text-stone-400">
           {indispo
@@ -56,7 +62,7 @@ export default function MesVentes({ userId }: { userId: string }) {
             : "Aucune vente pour le moment. Partagez votre page créateur pour vous faire connaître !"}
         </div>
       ) : (
-        <ul className="carte divide-y divide-stone-800">
+        <ul className="carte divide-y divide-white/10">
           {ventes.map((v) => (
             <li key={v.id} className="p-5 flex flex-wrap gap-4 justify-between">
               <div className="min-w-0">
@@ -70,7 +76,7 @@ export default function MesVentes({ userId }: { userId: string }) {
                 </p>
                 {v.buyer_email && <p className="text-xs text-stone-500">{v.buyer_email}</p>}
               </div>
-              <p className="text-amber-500 font-semibold">
+              <p className="text-white font-bold">
                 {formatPrix((v.unit_price_cents || 0) * (v.quantity || 1))}
               </p>
             </li>

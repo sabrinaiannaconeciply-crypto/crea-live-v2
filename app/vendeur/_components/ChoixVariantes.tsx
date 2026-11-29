@@ -61,7 +61,7 @@ export default function ChoixVariantes({ variantes, onChange }: Props) {
             key={k}
             type="button"
             onClick={() => onChange(PRESETS[k])}
-            className="text-xs text-stone-500 hover:text-amber-500 underline underline-offset-2"
+            className="text-xs text-stone-500 hover:text-cyan-400 underline underline-offset-2"
           >
             {k}
           </button>
@@ -76,7 +76,7 @@ export default function ChoixVariantes({ variantes, onChange }: Props) {
           </button>
         )}
       </div>
-      <p className="text-xs text-stone-600 mt-2">Laissez vide si le produit n’a pas d’options.</p>
+      <p className="text-xs text-stone-400 mt-2">Laissez vide si le produit n’a pas d’options.</p>
     </div>
   );
 }

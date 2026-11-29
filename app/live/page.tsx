@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import { chargerNomsBoutiques } from "../../lib/compte";
 import CarteVideo from "../components/CarteVideo";
+import BandeauPage from "../components/BandeauPage";
 
 export default function VideoPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -33,14 +34,12 @@ export default function VideoPage() {
     categorie === "Toutes" ? products : products.filter((p) => p.categorie === categorie);
 
   return (
-    <main className="conteneur py-16">
-      <div className="mb-10">
-        <h1 className="titre-page">Les Vidéos</h1>
-        <p className="sous-titre">Les créateurs présentent leurs produits : regardez, choisissez, ajoutez au panier.</p>
-      </div>
+    <main>
+      <BandeauPage titre="Les vidéos" sousTitre="Les créateurs présentent leurs produits : regardez, choisissez, ajoutez au panier." />
+      <div className="conteneur">
 
       {categories.length > 2 && (
-        <div className="flex flex-wrap gap-2 mb-10">
+        <div className="flex flex-wrap gap-2 mb-6">
           {categories.map((c) => (
             <button
               key={c}
@@ -61,12 +60,13 @@ export default function VideoPage() {
           <p className="text-stone-400 text-lg">Aucune vidéo pour le moment.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {visibles.map((p) => (
             <CarteVideo key={p.id} produit={p} nomBoutique={noms[p.seller_id]} />
           ))}
         </div>
       )}
+      </div>
     </main>
   );
 }

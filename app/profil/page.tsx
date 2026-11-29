@@ -111,7 +111,7 @@ export default function ProfilPage() {
         <div>
           <h1 className="titre-page">Mon compte</h1>
           <p className="text-stone-400 mt-2">
-            {email} · <span className="text-amber-500">{role === "vendeur" ? "Créateur" : "Acheteur"}</span>
+            {email} · <span className="text-cyan-400">{role === "vendeur" ? "Créateur" : "Acheteur"}</span>
           </p>
         </div>
         <button type="button" onClick={handleLogout} className="btn-discret">Se déconnecter</button>
@@ -120,9 +120,9 @@ export default function ProfilPage() {
       {message && <div className={`${message.ok ? "alerte-ok" : "alerte-erreur"} mb-6`}>{message.texte}</div>}
 
       {role === "client" && (
-        <div className="carte p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amber-500/30">
+        <div className="carte p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-cyan-400">
           <div>
-            <p className="font-serif text-2xl text-amber-500">Vous créez vous-même ?</p>
+            <p className="font-serif text-2xl text-white">Vous créez vous-même ?</p>
             <p className="text-sm text-stone-400">Ouvrez votre boutique sur l’Avenue en quelques minutes.</p>
           </div>
           <Link href="/vendeur" className="btn-or whitespace-nowrap">Devenir créateur</Link>
@@ -131,7 +131,7 @@ export default function ProfilPage() {
 
       <form onSubmit={handleSave} className="carte p-8 space-y-5">
         <div>
-          <h2 className="font-serif text-2xl text-amber-500">Informations personnelles</h2>
+          <h2 className="font-serif text-2xl text-white">Informations personnelles</h2>
           <p className="text-sm text-stone-500 mt-1">
             Ces informations restent privées.
             {role === "vendeur" && " Elles sont obligatoires pour recevoir vos paiements."}
@@ -150,7 +150,7 @@ export default function ProfilPage() {
           </div>
           <div>
             <label htmlFor="birthDate" className="label">Date de naissance</label>
-            <input id="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="champ [color-scheme:dark]" />
+            <input id="birthDate" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="champ" />
           </div>
         </div>
 
@@ -194,7 +194,7 @@ export default function ProfilPage() {
       </form>
 
       <div className="carte p-8 mt-8 space-y-4">
-        <h2 className="font-serif text-2xl text-amber-500">Mot de passe</h2>
+        <h2 className="font-serif text-2xl text-white">Mot de passe</h2>
         <div className="flex flex-col sm:flex-row gap-3">
           <input type="password" value={nouveauMdp} onChange={(e) => setNouveauMdp(e.target.value)} placeholder="Nouveau mot de passe" autoComplete="new-password" className="champ" />
           <button type="button" onClick={changerMotDePasse} className="btn-contour whitespace-nowrap">Modifier</button>
@@ -202,7 +202,7 @@ export default function ProfilPage() {
       </div>
 
       {role === "vendeur" && (
-        <Link href="/vendeur" className="inline-block mt-8 text-sm font-semibold text-amber-500 hover:text-amber-400">
+        <Link href="/vendeur" className="inline-block mt-8 text-sm font-semibold text-cyan-400 hover:text-cyan-400">
           ← Retour à mon espace créateur
         </Link>
       )}

@@ -12,6 +12,15 @@ const LIENS = [
   { href: "/live", label: "Vidéos" },
 ];
 
+export function Logo({ taille = "text-2xl" }: { taille?: string }) {
+  return (
+    <span className="inline-flex flex-col">
+      <span className="logo-haut">AVENUE DES</span>
+      <span className={`logo-bas ${taille} mt-0.5`}>Créateurs</span>
+    </span>
+  );
+}
+
 export default function Header() {
   const pathname = usePathname() || "/";
   const [ouvert, setOuvert] = useState(false);
@@ -23,9 +32,11 @@ export default function Header() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const classeLien = (href: string) =>
-    estActif(href)
-      ? "text-amber-500"
-      : "text-stone-300 hover:text-amber-400 transition";
+    `uppercase tracking-wide font-semibold transition ${
+      estActif(href)
+        ? "text-cyan-400 underline decoration-2 underline-offset-8"
+        : "text-white/80 hover:text-cyan-400"
+    }`;
 
   const lienCompte = !user
     ? null
@@ -33,49 +44,48 @@ export default function Header() {
     ? { href: "/vendeur", label: "Espace créateur" }
     : { href: "/profil", label: "Mon compte" };
 
+  const liensCompte = lienCompte ? (
+    <Link href={lienCompte.href} className={classeLien(lienCompte.href)}>
+      {lienCompte.label}
+    </Link>
+  ) : (
+    <>
+      <Link href="/inscription?role=vendeur" className={classeLien("/inscription")}>
+        Devenir créateur
+      </Link>
+      <Link href="/connexion" className="uppercase tracking-wide font-semibold border-2 border-white/80 rounded-full px-4 py-2 hover:border-cyan-400 hover:text-cyan-400 transition">
+        Connexion
+      </Link>
+    </>
+  );
+
   return (
-    <header className="bg-black/90 backdrop-blur border-b border-stone-800 sticky top-0 z-30">
-      <div className="conteneur py-4 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-serif text-lg md:text-xl font-semibold tracking-[0.2em] text-amber-500 uppercase whitespace-nowrap"
-        >
-          Avenue des Créateurs
+    <header className="bg-[#0b0b0b] sticky top-0 z-30">
+      <div className="conteneur py-3.5 flex items-center justify-between gap-4">
+        <Link href="/" aria-label="Accueil">
+          <Logo taille="text-xl md:text-[26px]" />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium tracking-wide">
+        <nav className="hidden md:flex items-center gap-7 text-xs">
           {LIENS.map((l) => (
             <Link key={l.href} href={l.href} className={classeLien(l.href)}>
               {l.label}
             </Link>
           ))}
-          {lienCompte ? (
-            <Link href={lienCompte.href} className={classeLien(lienCompte.href)}>
-              {lienCompte.label}
-            </Link>
-          ) : (
-            <>
-              <Link href="/inscription?role=vendeur" className={classeLien("/inscription")}>
-                Devenir créateur
-              </Link>
-              <Link href="/connexion" className={classeLien("/connexion")}>
-                Connexion
-              </Link>
-            </>
-          )}
+          {liensCompte}
           <PanierBouton />
         </nav>
 
-        <div className="flex md:hidden items-center gap-3">
+        <div className="flex md:hidden items-center gap-2">
           <PanierBouton />
           <button
             type="button"
             onClick={() => setOuvert(!ouvert)}
             aria-expanded={ouvert}
             aria-label="Menu"
-            className="p-2 text-stone-300 hover:text-amber-500"
+            className="p-2 text-white hover:text-cyan-400"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {ouvert ? (
                 <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
               ) : (
@@ -86,28 +96,17 @@ export default function Header() {
         </div>
       </div>
 
+      <div className="raye" />
+
       {ouvert && (
-        <nav className="md:hidden border-t border-stone-800 bg-black">
-          <div className="conteneur py-4 flex flex-col gap-4 text-base">
+        <nav className="md:hidden border-t border-white/10 bg-black">
+          <div className="conteneur py-5 flex flex-col gap-5 text-sm">
             {LIENS.map((l) => (
               <Link key={l.href} href={l.href} className={classeLien(l.href)}>
                 {l.label}
               </Link>
             ))}
-            {lienCompte ? (
-              <Link href={lienCompte.href} className={classeLien(lienCompte.href)}>
-                {lienCompte.label}
-              </Link>
-            ) : (
-              <>
-                <Link href="/inscription?role=vendeur" className={classeLien("/inscription")}>
-                  Devenir créateur
-                </Link>
-                <Link href="/connexion" className={classeLien("/connexion")}>
-                  Connexion
-                </Link>
-              </>
-            )}
+            {liensCompte}
           </div>
         </nav>
       )}

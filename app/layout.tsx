@@ -1,12 +1,13 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Permanent_Marker, Inter } from 'next/font/google';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
-const serif = Cormorant_Garamond({
+// Police « marqueur / graffiti » pour les titres
+const serif = Permanent_Marker({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: '400',
   variable: '--font-serif',
   display: 'swap',
 });
@@ -26,7 +27,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${serif.variable} ${sans.variable}`}>
-      <body className="min-h-screen flex flex-col">
+      <body className="relative min-h-screen flex flex-col fond-mur">
+        {/* Voile sombre sur le mur de briques : plus clair en haut, plus sombre en bas */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 voile-mur pointer-events-none" />
         <Header />
         <div className="flex-grow">{children}</div>
         <Footer />

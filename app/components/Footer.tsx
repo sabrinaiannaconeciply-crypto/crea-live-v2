@@ -1,29 +1,48 @@
 import Link from "next/link";
+import { Logo } from "./Header";
+
+const ATOUTS = [
+  { t: "Livraison rapide", d: "Belgique, France, Lux., Pays-Bas", c: "bg-cyan-400" },
+  { t: "Paiement sécurisé", d: "Carte & Bancontact", c: "bg-blue-500" },
+  { t: "Créateurs indépendants", d: "Soutenez les talents", c: "bg-violet-500" },
+  { t: "Vidéos shopping", d: "Regardez, achetez", c: "bg-pink-500" },
+  { t: "Mode responsable", d: "Des créations durables", c: "bg-green-500" },
+];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-stone-800 mt-20">
+    <footer className="relative bg-[#0b0b0b] text-white mt-20">
+      <div className="raye" />
+      <div className="conteneur grid grid-cols-2 md:grid-cols-5 gap-y-2 border-b border-white/10 py-4">
+        {ATOUTS.map((a) => (
+          <div key={a.t} className="flex items-start gap-2.5 py-2 pr-3">
+            <span className={`w-3 h-3 mt-1 rounded-full flex-shrink-0 ${a.c}`} aria-hidden="true" />
+            <div>
+              <p className="text-sm font-bold leading-tight">{a.t}</p>
+              <p className="text-xs text-stone-400">{a.d}</p>
+            </div>
+          </div>
+        ))}
+      </div>
       <div className="conteneur py-10 grid gap-8 md:grid-cols-3 text-sm">
         <div>
-          <p className="font-serif text-lg tracking-[0.2em] text-amber-500 uppercase">
-            Avenue des Créateurs
-          </p>
-          <p className="text-stone-500 mt-2">La plateforme qui met les créateurs en lumière.</p>
+          <Logo taille="text-3xl" />
+          <p className="text-stone-400 mt-4">La plateforme qui met les créateurs en lumière.</p>
         </div>
-        <div className="flex flex-col gap-2">
-          <p className="text-stone-300 font-medium mb-1">Acheter</p>
-          <Link href="/boutique" className="text-stone-500 hover:text-amber-500 transition">La boutique</Link>
-          <Link href="/live" className="text-stone-500 hover:text-amber-500 transition">Les vidéos</Link>
-          <Link href="/panier" className="text-stone-500 hover:text-amber-500 transition">Mon panier</Link>
+        <div className="flex flex-col gap-2.5">
+          <p className="font-serif uppercase text-lg mb-1">Acheter</p>
+          <Link href="/boutique" className="text-stone-400 hover:text-cyan-400 transition">La boutique</Link>
+          <Link href="/live" className="text-stone-400 hover:text-cyan-400 transition">Les vidéos</Link>
+          <Link href="/panier" className="text-stone-400 hover:text-cyan-400 transition">Mon panier</Link>
         </div>
-        <div className="flex flex-col gap-2">
-          <p className="text-stone-300 font-medium mb-1">Vendre</p>
-          <Link href="/inscription?role=vendeur" className="text-stone-500 hover:text-amber-500 transition">Ouvrir ma boutique</Link>
-          <Link href="/vendeur" className="text-stone-500 hover:text-amber-500 transition">Espace créateur</Link>
-          <Link href="/connexion" className="text-stone-500 hover:text-amber-500 transition">Connexion</Link>
+        <div className="flex flex-col gap-2.5">
+          <p className="font-serif uppercase text-lg mb-1">Vendre</p>
+          <Link href="/inscription?role=vendeur" className="text-stone-400 hover:text-cyan-400 transition">Ouvrir ma boutique</Link>
+          <Link href="/vendeur" className="text-stone-400 hover:text-cyan-400 transition">Espace créateur</Link>
+          <Link href="/connexion" className="text-stone-400 hover:text-cyan-400 transition">Connexion</Link>
         </div>
       </div>
-      <p className="text-center text-xs text-stone-600 pb-8">
+      <p className="text-center text-xs text-stone-500 pb-8">
         © {new Date().getFullYear()} Avenue des Créateurs — Tous droits réservés
       </p>
     </footer>

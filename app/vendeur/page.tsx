@@ -25,6 +25,7 @@ export default function VendeurPage() {
   const [nomBoutique, setNomBoutique] = useState("");
   const [activation, setActivation] = useState(false);
   const [erreur, setErreur] = useState("");
+  const [bienvenue, setBienvenue] = useState(false);
 
   const chargerProduits = useCallback(async (uid: string) => {
     const [a, v] = await Promise.all([
@@ -74,6 +75,8 @@ export default function VendeurPage() {
       return;
     }
     window.dispatchEvent(new Event("profilUpdate"));
+    setBienvenue(true);
+    setTimeout(() => setBienvenue(false), 8000);
     setOnglet("boutique");
     chargerTout();
   };
@@ -88,7 +91,7 @@ export default function VendeurPage() {
       <main className="conteneur py-20 flex justify-center">
         <form onSubmit={devenirCreateur} className="carte w-full max-w-lg p-8 md:p-10 space-y-5">
           <p className="surtitre">Espace créateur</p>
-          <h1 className="font-serif text-4xl text-amber-500">Ouvrez votre boutique</h1>
+          <h1 className="font-serif text-4xl text-white">Ouvrez votre boutique</h1>
           <ul className="text-stone-400 space-y-2 text-sm">
             <li>✦ Votre page créateur publique, avec logo et présentation</li>
             <li>✦ Jusqu’à 15 articles en boutique</li>
@@ -109,7 +112,7 @@ export default function VendeurPage() {
   }
 
   const ONGLETS: { id: Onglet; label: string }[] = [
-    { id: "articles", label: `Boutique (${articles.length}/15)` },
+    { id: "articles", label: `Boutique (${articles.length}/20)` },
     { id: "videos", label: `Vidéos (${videos.length})` },
     { id: "ventes", label: "Ventes" },
     { id: "boutique", label: "Ma vitrine" },
@@ -120,15 +123,15 @@ export default function VendeurPage() {
       <div className="flex flex-wrap items-center justify-between gap-5 mb-10">
         <div className="flex items-center gap-5">
           {boutique.logo_url ? (
-            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-amber-500/50" />
+            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-cyan-400" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-stone-900 border border-stone-700 flex items-center justify-center font-serif text-2xl text-amber-500">
+            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/20 flex items-center justify-center font-serif text-2xl text-white">
               {boutique.name.charAt(0).toUpperCase()}
             </div>
           )}
           <div>
             <p className="surtitre">Espace créateur</p>
-            <h1 className="font-serif text-4xl text-amber-500">{boutique.name}</h1>
+            <h1 className="font-serif text-4xl text-white">{boutique.name}</h1>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -136,6 +139,10 @@ export default function VendeurPage() {
           <Link href="/profil" className="btn-discret">Mon compte</Link>
         </div>
       </div>
+
+      {bienvenue && (
+        <div className="alerte-ok mb-6">Bienvenue sur l’Avenue ! Ta boutique est créée 🎉 Commence par ta vitrine, puis ajoute ta première création.</div>
+      )}
 
       <Parcours
         boutique={boutique}
@@ -145,7 +152,7 @@ export default function VendeurPage() {
         onAller={setOnglet}
       />
 
-      <div className="flex gap-1 border-b border-stone-800 mb-8 overflow-x-auto">
+      <div className="flex gap-1 border-b border-white/10 mb-8 overflow-x-auto">
         {ONGLETS.map((o) => (
           <button
             key={o.id}
@@ -153,7 +160,7 @@ export default function VendeurPage() {
             onClick={() => setOnglet(o.id)}
             className={`px-5 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition ${
               onglet === o.id
-                ? "border-amber-500 text-amber-500"
+                ? "border-cyan-400 text-cyan-400"
                 : "border-transparent text-stone-400 hover:text-white"
             }`}
           >

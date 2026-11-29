@@ -64,7 +64,17 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
       setVariantes([]);
       setFile(null);
       setCleFichier((k) => k + 1);
-      setMessage({ texte: "Article publié dans la boutique !", ok: true });
+      const nb = articles.length + 1;
+      setMessage({
+        texte:
+          nb === 1
+            ? "Bravo, ton premier article est en ligne 🎉 Continue comme ça !"
+            : nb === LIMITE_ARTICLES
+            ? "Ta boutique est complète : 15 articles, chapeau ✨"
+            : "Article publié dans la boutique ✓",
+        ok: true,
+      });
+      setTimeout(() => setMessage((m) => (m && m.ok ? null : m)), 6000);
       onChange();
     } catch (err: any) {
       setMessage({ texte: "Erreur : " + (err?.message || "envoi impossible"), ok: false });
@@ -98,7 +108,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
     <div className="grid lg:grid-cols-[380px_1fr] gap-8 items-start">
       <form onSubmit={ajouter} className="carte p-6 space-y-4 lg:sticky lg:top-24">
         <div>
-          <h2 className="font-serif text-2xl text-amber-500">Nouvel article</h2>
+          <h2 className="font-serif text-2xl text-white">Nouvel article</h2>
           <p className="text-sm text-stone-500 mt-1">
             {restant > 0 ? `Encore ${restant} article${restant > 1 ? "s" : ""} possible${restant > 1 ? "s" : ""} sur ${LIMITE_ARTICLES}.` : "Limite de 15 articles atteinte."}
           </p>
@@ -131,7 +141,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
         <ChoixVariantes variantes={variantes} onChange={setVariantes} />
         <div>
           <label htmlFor="a-img" className="label">Photo</label>
-          <input key={cleFichier} id="a-img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700" />
+          <input key={cleFichier} id="a-img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-white/10 file:text-stone-200 hover:file:bg-white/20" />
         </div>
         <button type="submit" disabled={envoi || restant <= 0} className="btn-or w-full">
           {envoi ? "Publication en cours…" : "Publier l’article"}
@@ -145,17 +155,17 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
         {articles.length === 0 ? (
           <div className="carte p-12 text-center text-stone-400">Aucun article pour l’instant. Ajoutez le premier à gauche.</div>
         ) : (
-          <ul className="carte divide-y divide-stone-800">
+          <ul className="carte divide-y divide-white/10">
             {articles.map((a) => (
               <li key={a.id} className="p-4 flex items-center gap-4">
                 {a.image_url ? (
                   <img src={a.image_url} alt="" className="w-16 h-16 object-cover rounded-lg flex-shrink-0" />
                 ) : (
-                  <div className="w-16 h-16 bg-stone-900 rounded-lg flex-shrink-0" />
+                  <div className="w-16 h-16 bg-white/5 rounded-lg flex-shrink-0" />
                 )}
                 <div className="flex-grow min-w-0">
                   <p className="text-white truncate">{a.title}</p>
-                  <p className="text-sm text-amber-500">{formatPrix(a.price_cents)}</p>
+                  <p className="text-sm text-cyan-400">{formatPrix(a.price_cents)}</p>
                   {Array.isArray(a.variantes) && a.variantes.length > 0 && (
                     <p className="text-xs text-stone-500">Options : {a.variantes.join(", ")}</p>
                   )}
@@ -171,11 +181,11 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
                     min={0}
                     defaultValue={a.stock ?? 0}
                     onBlur={(e) => majStock(a, e.target.value)}
-                    className="w-16 mt-1 bg-stone-900 border border-stone-700 rounded-lg px-2 py-1 text-white text-center"
+                    className="w-16 mt-1 bg-white/5 border border-white/20 rounded-lg px-2 py-1 text-white text-center"
                   />
                 </label>
                 <div className="flex flex-col items-end gap-1">
-                  <button type="button" onClick={() => basculer(a)} className="text-sm text-stone-300 hover:text-amber-500">
+                  <button type="button" onClick={() => basculer(a)} className="text-sm text-stone-300 hover:text-cyan-400">
                     {a.status === "published" ? "Masquer" : "Remettre en ligne"}
                   </button>
                   <button type="button" onClick={() => supprimer(a)} className="btn-danger">Supprimer</button>

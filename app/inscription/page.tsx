@@ -79,7 +79,7 @@ export default function InscriptionPage() {
       <main className="conteneur py-20 flex justify-center">
         <div className="carte w-full max-w-md p-10 text-center">
           <p className="text-5xl mb-4">✉️</p>
-          <h1 className="font-serif text-3xl text-amber-500 mb-4">Vérifiez vos e-mails</h1>
+          <h1 className="font-serif text-3xl text-white mb-4">Vérifiez vos e-mails</h1>
           <p className="text-stone-400">
             Nous avons envoyé un lien de confirmation à <span className="text-white">{email}</span>.
             Cliquez dessus puis connectez-vous
@@ -110,10 +110,10 @@ export default function InscriptionPage() {
               aria-checked={role === o.v}
               onClick={() => setRole(o.v)}
               className={`carte p-5 text-left transition ${
-                role === o.v ? "border-amber-500 bg-amber-500/5" : "hover:border-stone-600"
+                role === o.v ? "border-cyan-400 bg-cyan-400/10" : "hover:border-white/25"
               }`}
             >
-              <p className={`font-serif text-2xl ${role === o.v ? "text-amber-500" : "text-white"}`}>{o.t}</p>
+              <p className={`font-serif text-2xl ${role === o.v ? "text-cyan-400" : "text-white"}`}>{o.t}</p>
               <p className="text-sm text-stone-400 mt-1">{o.d}</p>
             </button>
           ))}
@@ -146,7 +146,7 @@ export default function InscriptionPage() {
           </div>
 
           <label className="flex items-start gap-3 text-sm text-stone-400 cursor-pointer">
-            <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} className="mt-1 accent-amber-500" />
+            <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} className="mt-1 accent-cyan-400" />
             <span>
               J’accepte les conditions d’utilisation
               {role === "vendeur" ? " et la commission prélevée sur chaque vente" : ""}.
@@ -160,7 +160,7 @@ export default function InscriptionPage() {
 
         <p className="text-center text-sm text-stone-400 mt-6">
           Déjà un compte ?{" "}
-          <Link href="/connexion" className="text-amber-500 hover:text-amber-400">Se connecter</Link>
+          <Link href="/connexion" className="text-cyan-400 hover:text-cyan-400">Se connecter</Link>
         </p>
       </div>
     </main>

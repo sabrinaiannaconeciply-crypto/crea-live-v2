@@ -66,7 +66,14 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
       setImage(null);
       setVideo(null);
       setCleFichiers((k) => k + 1);
-      setMessage({ texte: "Vidéo publiée ! Elle est visible sur la page Vidéos.", ok: true });
+      setMessage({
+        texte:
+          videos.length === 0
+            ? "Bravo pour ta première vidéo 🎬 Elle est déjà visible sur la page Vidéos !"
+            : "Vidéo publiée ✓ Elle est visible sur la page Vidéos.",
+        ok: true,
+      });
+      setTimeout(() => setMessage((m) => (m && m.ok ? null : m)), 6000);
       onChange(); // rafraîchit la liste sans recharger la page
     } catch (err: any) {
       setMessage({ texte: "Erreur : " + (err?.message || "envoi impossible"), ok: false });
@@ -90,13 +97,13 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
   };
 
   const classeFichier =
-    "block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700";
+    "block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-white/10 file:text-stone-200 hover:file:bg-white/20";
 
   return (
     <div className="grid lg:grid-cols-[380px_1fr] gap-8 items-start">
       <form onSubmit={publier} className="carte p-6 space-y-4 lg:sticky lg:top-24">
         <div>
-          <h2 className="font-serif text-2xl text-amber-500">Nouvelle vidéo</h2>
+          <h2 className="font-serif text-2xl text-white">Nouvelle vidéo</h2>
           <p className="text-sm text-stone-500 mt-1">Présentez un produit en vidéo. Aucune limite.</p>
         </div>
         {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
@@ -153,14 +160,14 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
                 )}
                 <div className="p-4">
                   <p className="text-white truncate">{v.title}</p>
-                  <p className="text-sm text-amber-500">
+                  <p className="text-sm text-cyan-400">
                     {formatPrix(v.price_cents)} <span className="text-stone-500">· stock {v.stock ?? 0}</span>
                   </p>
                   {Array.isArray(v.variantes) && v.variantes.length > 0 && (
                     <p className="text-xs text-stone-500 mt-1">Options : {v.variantes.join(", ")}</p>
                   )}
                   <div className="flex justify-between items-center mt-3">
-                    <button type="button" onClick={() => basculer(v)} className="text-sm text-stone-300 hover:text-amber-500">
+                    <button type="button" onClick={() => basculer(v)} className="text-sm text-stone-300 hover:text-cyan-400">
                       {v.status === "actif" ? "● En ligne — masquer" : "○ Masquée — remettre"}
                     </button>
                     <button type="button" onClick={() => supprimer(v)} className="btn-danger">Supprimer</button>
