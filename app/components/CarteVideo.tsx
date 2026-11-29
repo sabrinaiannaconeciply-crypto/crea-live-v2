@@ -30,10 +30,10 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
             <img
               src={p.image_url}
               alt={p.title}
-              className="w-20 h-20 object-cover rounded-xl border border-stone-800 flex-shrink-0"
+              className="w-20 h-20 object-cover rounded-xl border border-stone-200 flex-shrink-0"
             />
           ) : (
-            <div className="w-20 h-20 bg-stone-900 rounded-xl flex items-center justify-center text-xs text-stone-600 flex-shrink-0">
+            <div className="w-20 h-20 bg-stone-100 rounded-xl flex items-center justify-center text-xs text-stone-600 flex-shrink-0">
               Sans photo
             </div>
           )}
@@ -41,13 +41,13 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
             {nomBoutique && p.seller_id && (
               <Link
                 href={`/createur/${p.seller_id}`}
-                className="surtitre hover:text-amber-400 transition"
+                className="surtitre hover:text-orange-600 transition"
               >
                 {nomBoutique}
               </Link>
             )}
-            <h3 className="font-serif text-2xl text-white leading-tight mt-1">{p.title}</h3>
-            <p className="text-amber-500 font-semibold text-lg mt-1">{formatPrix(p.price_cents)}</p>
+            <h3 className="font-bold text-lg text-stone-900 leading-tight mt-1">{p.title}</h3>
+            <p className="text-black font-bold text-lg mt-1">{formatPrix(p.price_cents)}</p>
             <p className="text-xs text-stone-500 mt-1">
               {p.categorie ? `${p.categorie} · ` : ""}
               {typeof p.stock === "number" ? (p.stock > 0 ? `${p.stock} en stock` : "Épuisé") : ""}

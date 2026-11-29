@@ -79,7 +79,7 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
 
       <p
         role="status"
-        className={`text-sm h-5 ${retour ? (retour.ok ? "text-emerald-400" : "text-red-400") : ""}`}
+        className={`text-sm h-5 ${retour ? (retour.ok ? "text-emerald-600" : "text-red-600") : ""}`}
       >
         {retour?.texte}
       </p>

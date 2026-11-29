@@ -1,12 +1,13 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Permanent_Marker, Inter } from 'next/font/google';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
-const serif = Cormorant_Garamond({
+// Police « marqueur / graffiti » pour les titres
+const serif = Permanent_Marker({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: '400',
   variable: '--font-serif',
   display: 'swap',
 });

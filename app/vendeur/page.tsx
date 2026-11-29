@@ -88,8 +88,8 @@ export default function VendeurPage() {
       <main className="conteneur py-20 flex justify-center">
         <form onSubmit={devenirCreateur} className="carte w-full max-w-lg p-8 md:p-10 space-y-5">
           <p className="surtitre">Espace créateur</p>
-          <h1 className="font-serif text-4xl text-amber-500">Ouvrez votre boutique</h1>
-          <ul className="text-stone-400 space-y-2 text-sm">
+          <h1 className="font-serif text-4xl text-black">Ouvrez votre boutique</h1>
+          <ul className="text-stone-600 space-y-2 text-sm">
             <li>✦ Votre page créateur publique, avec logo et présentation</li>
             <li>✦ Jusqu’à 15 articles en boutique</li>
             <li>✦ Des vidéos shoppables en illimité</li>
@@ -120,15 +120,15 @@ export default function VendeurPage() {
       <div className="flex flex-wrap items-center justify-between gap-5 mb-10">
         <div className="flex items-center gap-5">
           {boutique.logo_url ? (
-            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-amber-500/50" />
+            <img src={boutique.logo_url} alt="" className="w-16 h-16 rounded-full object-cover border border-yellow-400" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-stone-900 border border-stone-700 flex items-center justify-center font-serif text-2xl text-amber-500">
+            <div className="w-16 h-16 rounded-full bg-stone-100 border border-stone-300 flex items-center justify-center font-serif text-2xl text-black">
               {boutique.name.charAt(0).toUpperCase()}
             </div>
           )}
           <div>
             <p className="surtitre">Espace créateur</p>
-            <h1 className="font-serif text-4xl text-amber-500">{boutique.name}</h1>
+            <h1 className="font-serif text-4xl text-black">{boutique.name}</h1>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -145,7 +145,7 @@ export default function VendeurPage() {
         onAller={setOnglet}
       />
 
-      <div className="flex gap-1 border-b border-stone-800 mb-8 overflow-x-auto">
+      <div className="flex gap-1 border-b border-stone-200 mb-8 overflow-x-auto">
         {ONGLETS.map((o) => (
           <button
             key={o.id}
@@ -153,8 +153,8 @@ export default function VendeurPage() {
             onClick={() => setOnglet(o.id)}
             className={`px-5 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition ${
               onglet === o.id
-                ? "border-amber-500 text-amber-500"
-                : "border-transparent text-stone-400 hover:text-white"
+                ? "border-yellow-400 text-orange-600"
+                : "border-transparent text-stone-600 hover:text-black"
             }`}
           >
             {o.label}

@@ -75,16 +75,16 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
   return (
     <form onSubmit={enregistrer} className="carte p-6 md:p-8 space-y-5 max-w-2xl">
       <div>
-        <h2 className="font-serif text-2xl text-amber-500">Ma vitrine</h2>
+        <h2 className="font-serif text-2xl text-black">Ma vitrine</h2>
         <p className="text-sm text-stone-500 mt-1">Ces informations sont publiques, sur votre page créateur.</p>
       </div>
       {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
 
       <div className="flex items-center gap-5">
         {apercu ? (
-          <img src={apercu} alt="Logo" className="w-20 h-20 rounded-full object-cover border border-amber-500/50" />
+          <img src={apercu} alt="Logo" className="w-20 h-20 rounded-full object-cover border border-yellow-400" />
         ) : (
-          <div className="w-20 h-20 rounded-full bg-stone-900 border border-stone-700 flex items-center justify-center font-serif text-3xl text-amber-500">
+          <div className="w-20 h-20 rounded-full bg-stone-100 border border-stone-300 flex items-center justify-center font-serif text-3xl text-black">
             {(name || "?").charAt(0).toUpperCase()}
           </div>
         )}

@@ -90,13 +90,13 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
   };
 
   const classeFichier =
-    "block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700";
+    "block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-stone-200 file:text-stone-800 hover:file:bg-stone-300";
 
   return (
     <div className="grid lg:grid-cols-[380px_1fr] gap-8 items-start">
       <form onSubmit={publier} className="carte p-6 space-y-4 lg:sticky lg:top-24">
         <div>
-          <h2 className="font-serif text-2xl text-amber-500">Nouvelle vidéo</h2>
+          <h2 className="font-serif text-2xl text-black">Nouvelle vidéo</h2>
           <p className="text-sm text-stone-500 mt-1">Présentez un produit en vidéo. Aucune limite.</p>
         </div>
         {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
@@ -139,11 +139,11 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
       </form>
 
       <div>
-        <h2 className="font-serif text-2xl text-white mb-5">
+        <h2 className="font-serif text-2xl text-stone-900 mb-5">
           Mes vidéos <span className="text-stone-500 text-lg">({videos.length})</span>
         </h2>
         {videos.length === 0 ? (
-          <div className="carte p-12 text-center text-stone-400">Aucune vidéo pour l’instant.</div>
+          <div className="carte p-12 text-center text-stone-600">Aucune vidéo pour l’instant.</div>
         ) : (
           <div className="grid sm:grid-cols-2 gap-5">
             {videos.map((v) => (
@@ -152,15 +152,15 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
                   <video src={v.video_url} controls preload="metadata" playsInline className="w-full aspect-video bg-black object-contain" />
                 )}
                 <div className="p-4">
-                  <p className="text-white truncate">{v.title}</p>
-                  <p className="text-sm text-amber-500">
+                  <p className="text-stone-900 truncate">{v.title}</p>
+                  <p className="text-sm text-orange-600">
                     {formatPrix(v.price_cents)} <span className="text-stone-500">· stock {v.stock ?? 0}</span>
                   </p>
                   {Array.isArray(v.variantes) && v.variantes.length > 0 && (
                     <p className="text-xs text-stone-500 mt-1">Options : {v.variantes.join(", ")}</p>
                   )}
                   <div className="flex justify-between items-center mt-3">
-                    <button type="button" onClick={() => basculer(v)} className="text-sm text-stone-300 hover:text-amber-500">
+                    <button type="button" onClick={() => basculer(v)} className="text-sm text-stone-700 hover:text-orange-600">
                       {v.status === "actif" ? "● En ligne — masquer" : "○ Masquée — remettre"}
                     </button>
                     <button type="button" onClick={() => supprimer(v)} className="btn-danger">Supprimer</button>

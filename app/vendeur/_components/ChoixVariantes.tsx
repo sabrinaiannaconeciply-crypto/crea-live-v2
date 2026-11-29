@@ -61,7 +61,7 @@ export default function ChoixVariantes({ variantes, onChange }: Props) {
             key={k}
             type="button"
             onClick={() => onChange(PRESETS[k])}
-            className="text-xs text-stone-500 hover:text-amber-500 underline underline-offset-2"
+            className="text-xs text-stone-500 hover:text-orange-600 underline underline-offset-2"
           >
             {k}
           </button>
@@ -70,7 +70,7 @@ export default function ChoixVariantes({ variantes, onChange }: Props) {
           <button
             type="button"
             onClick={() => onChange([])}
-            className="text-xs text-stone-500 hover:text-red-400 underline underline-offset-2"
+            className="text-xs text-stone-500 hover:text-red-600 underline underline-offset-2"
           >
             Tout retirer
           </button>

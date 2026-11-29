@@ -77,7 +77,7 @@ export default function BoutiquePage() {
         <p className="text-stone-500 text-center py-10">Chargement des articles…</p>
       ) : filtres.length === 0 ? (
         <div className="carte p-16 text-center">
-          <p className="text-stone-400 text-lg">
+          <p className="text-stone-600 text-lg">
             {products.length === 0 ? "Aucun article publié pour le moment." : "Aucun résultat pour cette recherche."}
           </p>
         </div>

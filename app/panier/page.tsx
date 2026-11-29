@@ -88,7 +88,7 @@ export default function PanierPage() {
         <p className="text-stone-500">Chargement…</p>
       ) : panier.length === 0 ? (
         <div className="carte p-16 text-center">
-          <p className="text-stone-400 text-lg mb-8">Votre panier est vide.</p>
+          <p className="text-stone-600 text-lg mb-8">Votre panier est vide.</p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Link href="/boutique" className="btn-or">Voir la boutique</Link>
             <Link href="/live" className="btn-contour">Voir les vidéos</Link>
@@ -96,18 +96,18 @@ export default function PanierPage() {
         </div>
       ) : (
         <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
-          <ul className="carte divide-y divide-stone-800">
+          <ul className="carte divide-y divide-stone-200">
             {panier.map((a) => (
               <li key={`${a.source}-${a.id}-${a.variante}`} className="p-5 flex gap-5 items-center">
                 {a.image_url ? (
-                  <img src={a.image_url} alt={a.title} className="w-20 h-20 object-cover rounded-xl border border-stone-800 flex-shrink-0" />
+                  <img src={a.image_url} alt={a.title} className="w-20 h-20 object-cover rounded-xl border border-stone-200 flex-shrink-0" />
                 ) : (
-                  <div className="w-20 h-20 bg-stone-900 rounded-xl flex-shrink-0" />
+                  <div className="w-20 h-20 bg-stone-100 rounded-xl flex-shrink-0" />
                 )}
                 <div className="flex-grow min-w-0">
-                  <p className="font-serif text-xl text-white truncate">{a.title}</p>
-                  {a.variante && <p className="text-sm text-stone-400">Option : {a.variante}</p>}
-                  <p className="text-amber-500 font-semibold mt-1">{formatPrix(a.price_cents)}</p>
+                  <p className="font-bold text-lg text-stone-900 truncate">{a.title}</p>
+                  {a.variante && <p className="text-sm text-stone-600">Option : {a.variante}</p>}
+                  <p className="text-black font-bold mt-1">{formatPrix(a.price_cents)}</p>
                   <button
                     type="button"
                     onClick={() => retirerDuPanier(a.id, a.variante, a.source)}
@@ -116,12 +116,12 @@ export default function PanierPage() {
                     Retirer
                   </button>
                 </div>
-                <div className="flex items-center border border-stone-700 rounded-full">
+                <div className="flex items-center border border-stone-300 rounded-full">
                   <button
                     type="button"
                     aria-label="Diminuer"
                     onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite - 1)}
-                    className="w-9 h-9 text-stone-300 hover:text-amber-500"
+                    className="w-9 h-9 text-stone-700 hover:text-orange-600"
                   >
                     −
                   </button>
@@ -131,7 +131,7 @@ export default function PanierPage() {
                     aria-label="Augmenter"
                     disabled={typeof a.stock_max === "number" && a.quantite >= a.stock_max}
                     onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite + 1)}
-                    className="w-9 h-9 text-stone-300 hover:text-amber-500 disabled:opacity-30"
+                    className="w-9 h-9 text-stone-700 hover:text-orange-600 disabled:opacity-30"
                   >
                     +
                   </button>
@@ -141,8 +141,8 @@ export default function PanierPage() {
           </ul>
 
           <aside className="carte p-6 lg:sticky lg:top-24">
-            <h2 className="font-serif text-2xl text-amber-500 mb-5">Récapitulatif</h2>
-            <div className="flex justify-between text-stone-300 mb-2">
+            <h2 className="font-serif text-2xl text-black mb-5">Récapitulatif</h2>
+            <div className="flex justify-between text-stone-700 mb-2">
               <span>{nb} article{nb > 1 ? "s" : ""}</span>
               <span>{formatPrix(total)}</span>
             </div>
@@ -150,9 +150,9 @@ export default function PanierPage() {
               <span>Livraison</span>
               <span>calculée au paiement</span>
             </div>
-            <div className="flex justify-between text-xl font-semibold border-t border-stone-800 pt-4 mb-6">
+            <div className="flex justify-between text-xl font-semibold border-t border-stone-200 pt-4 mb-6">
               <span>Total</span>
-              <span className="text-amber-500">{formatPrix(total)}</span>
+              <span className="text-orange-600">{formatPrix(total)}</span>
             </div>
             {erreur && <div className="alerte-erreur mb-4">{erreur}</div>}
             <button type="button" onClick={payer} disabled={paiement} className="btn-or w-full">

@@ -76,16 +76,16 @@ export default function ConnexionPage() {
             {loading ? "Connexion…" : "Se connecter"}
           </button>
 
-          <button type="button" onClick={motDePasseOublie} className="block mx-auto text-sm text-stone-500 hover:text-amber-500 transition">
+          <button type="button" onClick={motDePasseOublie} className="block mx-auto text-sm text-stone-500 hover:text-orange-600 transition">
             Mot de passe oublié ?
           </button>
         </form>
 
         <div className="carte p-6 mt-6 text-center">
-          <p className="text-stone-400 text-sm mb-4">Pas encore de compte ?</p>
+          <p className="text-stone-600 text-sm mb-4">Pas encore de compte ?</p>
           <div className="flex flex-wrap gap-3 justify-center">
             <Link href="/inscription" className="btn-discret">Créer un compte acheteur</Link>
-            <Link href="/inscription?role=vendeur" className="btn-discret border-amber-500/60 text-amber-500">Ouvrir ma boutique</Link>
+            <Link href="/inscription?role=vendeur" className="btn-discret border-yellow-400 text-orange-600">Ouvrir ma boutique</Link>
           </div>
         </div>
       </div>
