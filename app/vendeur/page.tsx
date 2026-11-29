@@ -10,6 +10,7 @@ import FicheBoutique from "./_components/FicheBoutique";
 import MesArticles from "./_components/MesArticles";
 import MesVideos from "./_components/MesVideos";
 import MesVentes from "./_components/MesVentes";
+import BoutonPartager from "../components/BoutonPartager";
 
 export default function VendeurPage() {
   const router = useRouter();
@@ -136,6 +137,7 @@ export default function VendeurPage() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href={`/createur/${userId}`} className="btn-contour py-2.5">Voir ma page publique</Link>
+          <BoutonPartager url={typeof window !== "undefined" ? `${window.location.origin}/createur/${userId}` : undefined} titre={boutique.name} libelle="Partager ma page" />
           <Link href="/profil" className="btn-discret">Mon compte</Link>
         </div>
       </div>

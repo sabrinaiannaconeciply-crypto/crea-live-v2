@@ -7,8 +7,11 @@ import { supabase } from "../../../lib/supabase";
 import { chargerBoutique, Boutique } from "../../../lib/compte";
 import CarteArticle from "../../components/CarteArticle";
 import CarteVideo from "../../components/CarteVideo";
+import BoutonPartager from "../../components/BoutonPartager";
 
-/** Page publique d'un créateur : sa présentation, ses articles et ses vidéos. */
+const LIMITE = 15;
+
+/** Page profil publique d'un créateur. */
 export default function PageCreateur() {
   const params = useParams();
   const id = String((params as any)?.id || "");
@@ -34,73 +37,133 @@ export default function PageCreateur() {
   }, [id]);
 
   if (loading) {
-    return <p className="text-stone-500 text-center py-24">Chargement…</p>;
+    return <p className="text-stone-400 text-center py-24">Chargement…</p>;
   }
 
   if (!boutique) {
     return (
       <main className="conteneur py-24 text-center">
-        <h1 className="titre-page mb-4">Créateur introuvable</h1>
-        <Link href="/boutique" className="btn-contour mt-6">Retour à la boutique</Link>
+        <h1 className="titre-page mb-6">Créateur introuvable</h1>
+        <Link href="/createurs" className="btn-contour mt-6">Voir tous les créateurs</Link>
       </main>
     );
   }
 
   const instagram = boutique.instagram?.replace(/^@/, "").trim();
+  const site = boutique.website ? (boutique.website.startsWith("http") ? boutique.website : `https://${boutique.website}`) : "";
+  const depuis = boutique.created_at
+    ? new Date(boutique.created_at).toLocaleDateString("fr-BE", { month: "long", year: "numeric" })
+    : "";
+  const annee = boutique.created_at ? new Date(boutique.created_at).getFullYear() : null;
+  const infos = [boutique.categorie, boutique.city].filter(Boolean).join(" · ");
 
   return (
     <main>
-      <section className="border-b border-white/10 bg-gradient-to-b from-black/50 to-transparent">
-        <div className="conteneur py-14 flex flex-col md:flex-row items-center md:items-start gap-8 text-center md:text-left">
-          {boutique.logo_url ? (
-            <img src={boutique.logo_url} alt={boutique.name} className="w-32 h-32 rounded-full object-cover border-2 border-cyan-400" />
+      {/* Couverture */}
+      <section className="relative">
+        <div className="relative h-36 md:h-60 overflow-hidden bg-gradient-to-r from-indigo-950 via-purple-950 to-sky-950">
+          {boutique.cover_url ? (
+            <img src={boutique.cover_url} alt="" className="w-full h-full object-cover rounded-none" />
           ) : (
-            <div className="w-32 h-32 rounded-full bg-white/5 border-2 border-cyan-400 flex items-center justify-center font-serif text-5xl text-white">
-              {boutique.name.charAt(0).toUpperCase()}
+            <div aria-hidden="true">
+              <img src="/da/splash-violet2.svg" alt="" className="absolute -left-14 -top-28 w-72 opacity-60 rounded-none" />
+              <img src="/da/splash-cyan2.svg" alt="" className="absolute -right-10 -top-16 w-60 opacity-50 rounded-none" />
+              <img src="/da/splash-vert.svg" alt="" className="absolute left-1/2 -bottom-24 w-44 opacity-40 rounded-none" />
             </div>
           )}
-          <div className="max-w-2xl">
-            <p className="surtitre mb-2">
-              {[boutique.categorie, boutique.city].filter(Boolean).join(" · ") || "Créateur"}
+          <div className="absolute right-3 top-3 md:right-6 md:top-5">
+            <BoutonPartager titre={boutique.name} />
+          </div>
+        </div>
+
+        {/* Logo + nom */}
+        <div className="conteneur relative flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-8 -mt-16 md:-mt-20 text-center md:text-left">
+          <div className="relative flex-shrink-0">
+            <img src="/da/splash-rose3.svg" alt="" aria-hidden="true" className="absolute -left-10 -top-8 w-48 md:w-64 rounded-none pointer-events-none" />
+            {boutique.logo_url ? (
+              <img
+                src={boutique.logo_url}
+                alt={boutique.name}
+                className="relative w-28 h-28 md:w-40 md:h-40 rounded-full object-cover border-4 border-[#0b0b0b] ring-[3px] ring-pink-500"
+              />
+            ) : (
+              <div className="relative w-28 h-28 md:w-40 md:h-40 rounded-full bg-[#2a2433] border-4 border-[#0b0b0b] ring-[3px] ring-pink-500 flex items-center justify-center font-serif text-5xl text-cyan-400">
+                {boutique.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+          <div className="flex-1 md:pb-2">
+            {infos && <p className="surtitre">{infos}</p>}
+            <h1 className="tag text-4xl md:text-6xl leading-[0.95] -rotate-2 mt-1">{boutique.name}</h1>
+            <p className="text-sm text-stone-300 mt-3">
+              {instagram ? `@${instagram}` : ""}
+              {instagram && depuis ? " · " : ""}
+              {depuis ? `membre depuis ${depuis}` : ""}
             </p>
-            <h1 className="titre-page">{boutique.name}</h1>
-            {boutique.bio && <p className="text-stone-300 mt-4 whitespace-pre-line">{boutique.bio}</p>}
-            <div className="flex flex-wrap gap-3 mt-6 justify-center md:justify-start">
+          </div>
+          {(instagram || site) && (
+            <div className="flex gap-2 md:pb-3">
               {instagram && (
-                <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noopener noreferrer" className="btn-discret">
-                  Instagram @{instagram}
+                <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noopener noreferrer" className="btn-discret border-2 border-pink-500 font-bold">
+                  Instagram
                 </a>
               )}
-              {boutique.website && (
-                <a href={boutique.website.startsWith("http") ? boutique.website : `https://${boutique.website}`} target="_blank" rel="noopener noreferrer" className="btn-discret">
+              {site && (
+                <a href={site} target="_blank" rel="noopener noreferrer" className="btn-discret border-2 border-white font-bold">
                   Site web
                 </a>
               )}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      <div className="conteneur py-14 space-y-16">
-        {videos.length > 0 && (
-          <section>
-            <h2 className="titre-section mb-8">En vidéo</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {videos.map((p) => <CarteVideo key={p.id} produit={p} />)}
+      {/* Histoire + compteurs */}
+      <section className="conteneur mt-8 grid gap-4 md:grid-cols-[2fr_1fr]">
+        <div className="carte p-5 md:p-6">
+          <p className="font-serif uppercase text-lg text-cyan-400">Mon histoire</p>
+          <p className="text-sm text-stone-200 leading-relaxed mt-2 whitespace-pre-line">
+            {boutique.bio || "Ce créateur n’a pas encore écrit sa présentation."}
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            { n: articles.length, l: articles.length > 1 ? "créations" : "création", c: "border-t-cyan-400" },
+            { n: videos.length, l: videos.length > 1 ? "vidéos" : "vidéo", c: "border-t-pink-500" },
+            { n: annee ?? "—", l: "sur l’Avenue", c: "border-t-violet-500" },
+          ].map((s) => (
+            <div key={s.l} className={`carte border-t-[3px] ${s.c} p-3 text-center flex flex-col justify-center`}>
+              <p className="font-serif text-2xl md:text-3xl">{s.n}</p>
+              <p className="text-xs text-stone-400">{s.l}</p>
             </div>
-          </section>
-        )}
-        <section>
-          <h2 className="titre-section mb-8">La boutique</h2>
-          {articles.length === 0 ? (
-            <div className="carte p-12 text-center text-stone-400">Aucun article en boutique pour le moment.</div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
-              {articles.map((p) => <CarteArticle key={p.id} article={p} />)}
-            </div>
-          )}
+          ))}
+        </div>
+      </section>
+
+      {/* Vidéos */}
+      {videos.length > 0 && (
+        <section className="conteneur mt-10">
+          <h2 className="titre-section mb-5">En <span className="text-pink-400">vidéo</span></h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {videos.map((p) => <CarteVideo key={p.id} produit={p} />)}
+          </div>
         </section>
-      </div>
+      )}
+
+      {/* Boutique */}
+      <section className="conteneur mt-10">
+        <div className="flex items-end justify-between gap-4 mb-5">
+          <h2 className="titre-section">Ma <span className="text-cyan-400">boutique</span></h2>
+          <p className="text-sm text-stone-400">{articles.length} création{articles.length > 1 ? "s" : ""} sur {LIMITE}</p>
+        </div>
+        {articles.length === 0 ? (
+          <div className="carte p-12 text-center text-stone-400">Aucun article en boutique pour le moment.</div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
+            {articles.map((p) => <CarteArticle key={p.id} article={p} />)}
+          </div>
+        )}
+      </section>
     </main>
   );
 }

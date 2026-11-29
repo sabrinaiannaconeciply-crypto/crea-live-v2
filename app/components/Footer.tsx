@@ -33,6 +33,7 @@ export default function Footer() {
           <p className="font-serif uppercase text-lg mb-1">Acheter</p>
           <Link href="/boutique" className="text-stone-400 hover:text-cyan-400 transition">La boutique</Link>
           <Link href="/live" className="text-stone-400 hover:text-cyan-400 transition">Les vidéos</Link>
+          <Link href="/createurs" className="text-stone-400 hover:text-cyan-400 transition">Les créateurs</Link>
           <Link href="/panier" className="text-stone-400 hover:text-cyan-400 transition">Mon panier</Link>
         </div>
         <div className="flex flex-col gap-2.5">

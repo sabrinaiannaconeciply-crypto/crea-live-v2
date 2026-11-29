@@ -34,9 +34,12 @@ create table if not exists public.shops (
   categorie text,
   instagram text,
   website text,
+  cover_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.shops add column if not exists cover_url text;
 
 -- ----------------------------------------------------------------
 -- 3. Colonnes utiles sur les produits existants

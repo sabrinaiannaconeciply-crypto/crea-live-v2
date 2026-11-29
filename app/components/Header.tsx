@@ -10,6 +10,7 @@ const LIENS = [
   { href: "/", label: "Accueil" },
   { href: "/boutique", label: "Boutique" },
   { href: "/live", label: "Vidéos" },
+  { href: "/createurs", label: "Créateurs" },
 ];
 
 export function Logo({ taille = "text-2xl" }: { taille?: string }) {

@@ -29,6 +29,8 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
   const [website, setWebsite] = useState(boutique?.website || "");
   const [logoUrl, setLogoUrl] = useState(boutique?.logo_url || "");
   const [logo, setLogo] = useState<File | null>(null);
+  const [coverUrl, setCoverUrl] = useState(boutique?.cover_url || "");
+  const [cover, setCover] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null);
 
@@ -43,6 +45,8 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
     try {
       let url = logoUrl;
       if (logo) url = await envoyerFichier(userId, "boutique", logo);
+      let urlCover = coverUrl;
+      if (cover) urlCover = await envoyerFichier(userId, "boutique", cover);
 
       const { error } = await supabase.from("shops").upsert(
         {
@@ -54,6 +58,8 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
           instagram: instagram.trim().replace(/^@/, "") || null,
           website: website.trim() || null,
           logo_url: url || null,
+          // envoyée seulement si une couverture existe (colonne ajoutée par le script SQL)
+          ...(urlCover ? { cover_url: urlCover } : {}),
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
@@ -61,6 +67,8 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
       if (error) throw new Error(error.message);
       setLogoUrl(url);
       setLogo(null);
+      setCoverUrl(urlCover);
+      setCover(null);
       setMessage({ texte: "Votre vitrine est enregistrée.", ok: true });
       onSaved();
     } catch (err: any) {
@@ -71,6 +79,7 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
   };
 
   const apercu = logo ? URL.createObjectURL(logo) : logoUrl;
+  const apercuCover = cover ? URL.createObjectURL(cover) : coverUrl;
 
   return (
     <form onSubmit={enregistrer} className="carte p-6 md:p-8 space-y-5 max-w-2xl">
@@ -79,6 +88,18 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
         <p className="text-sm text-stone-500 mt-1">Ces informations sont publiques, sur votre page créateur.</p>
       </div>
       {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
+
+      <div>
+        <p className="label">Photo de couverture (en haut de ta page)</p>
+        <div className="relative h-32 rounded-lg overflow-hidden border border-white/10 bg-gradient-to-r from-indigo-950 via-purple-950 to-sky-950">
+          {apercuCover && <img src={apercuCover} alt="" className="w-full h-full object-cover rounded-none" />}
+          <label className="btn-discret cursor-pointer absolute right-3 bottom-3 bg-black/70">
+            {apercuCover ? "Changer la couverture" : "Ajouter une couverture"}
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => setCover(e.target.files?.[0] || null)} />
+          </label>
+        </div>
+        <p className="text-xs text-stone-500 mt-1.5">Une photo large de ton atelier ou de tes créations (format paysage).</p>
+      </div>
 
       <div className="flex items-center gap-5">
         {apercu ? (

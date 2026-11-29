@@ -28,6 +28,8 @@ export type Boutique = {
   instagram: string | null;
   website: string | null;
   categorie: string | null;
+  cover_url?: string | null;
+  created_at?: string | null;
 };
 
 /** Lit le profil privé ; le crée s'il n'existe pas encore (anciens comptes). */
