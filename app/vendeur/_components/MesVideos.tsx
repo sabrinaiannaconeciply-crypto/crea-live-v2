@@ -13,6 +13,7 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("1");
+  const [supplement, setSupplement] = useState("");
   const [categorie, setCategorie] = useState(CATEGORIES[0]);
   const [variantes, setVariantes] = useState<string[]>([]);
   const [image, setImage] = useState<File | null>(null);
@@ -51,6 +52,7 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
         title: title.trim(),
         price_cents: cents,
         stock: Math.max(0, parseInt(stock) || 0),
+        ...(prixEnCentimes(supplement) ? { supplement_port_cents: prixEnCentimes(supplement) } : {}),
         categorie,
         variantes,
         image_url: imageUrl,
@@ -62,6 +64,7 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
       setTitle("");
       setPrice("");
       setStock("1");
+      setSupplement("");
       setVariantes([]);
       setImage(null);
       setVideo(null);
@@ -134,6 +137,11 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
         </div>
 
         <ChoixVariantes variantes={variantes} onChange={setVariantes} />
+        <div>
+          <label htmlFor="v-sup" className="label">Supplément de port (objet lourd, facultatif)</label>
+          <input id="v-sup" type="text" inputMode="decimal" value={supplement} onChange={(e) => setSupplement(e.target.value)} className="champ" placeholder="Ex. 4,50" />
+          <p className="text-xs text-stone-500 mt-1">Ajouté à tes frais de port pour cet article. Vérifie le prix selon le poids chez le transporteur.</p>
+        </div>
 
         <div>
           <label htmlFor="v-img" className="label">Photo du produit (miniature)</label>

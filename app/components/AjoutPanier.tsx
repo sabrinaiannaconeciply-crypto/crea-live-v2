@@ -13,6 +13,7 @@ type Props = {
     stock?: number | null;
     seller_id?: string | null;
     variantes?: string[] | null;
+    supplement_port_cents?: number | null;
   };
   compact?: boolean;
 };
@@ -38,6 +39,7 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
       variante: choix,
       seller_id: produit.seller_id || null,
       stock_max: stock,
+      supplement_port: produit.supplement_port_cents || 0,
     });
     setRetour(
       ok

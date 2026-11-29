@@ -16,6 +16,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("1");
+  const [supplement, setSupplement] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [categorie, setCategorie] = useState(CATEGORIES[0]);
   const [variantes, setVariantes] = useState<string[]>([]);
@@ -51,6 +52,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
         description: description.trim() || null,
         price_cents: cents,
         stock: Math.max(0, parseInt(stock) || 0),
+        ...(prixEnCentimes(supplement) ? { supplement_port_cents: prixEnCentimes(supplement) } : {}),
         image_url: imageUrl,
         categorie,
         variantes,
@@ -61,6 +63,7 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
       setDescription("");
       setPrice("");
       setStock("1");
+      setSupplement("");
       setVariantes([]);
       setFile(null);
       setCleFichier((k) => k + 1);
@@ -139,6 +142,11 @@ export default function MesArticles({ userId, articles, onChange }: Props) {
           </select>
         </div>
         <ChoixVariantes variantes={variantes} onChange={setVariantes} />
+        <div>
+          <label htmlFor="a-sup" className="label">Supplément de port (objet lourd, facultatif)</label>
+          <input id="a-sup" type="text" inputMode="decimal" value={supplement} onChange={(e) => setSupplement(e.target.value)} className="champ" placeholder="Ex. 4,50" />
+          <p className="text-xs text-stone-500 mt-1">Ajouté à tes frais de port pour cet article. Vérifie le prix selon le poids chez le transporteur.</p>
+        </div>
         <div>
           <label htmlFor="a-img" className="label">Photo</label>
           <input key={cleFichier} id="a-img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="block w-full text-sm text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-white/10 file:text-stone-200 hover:file:bg-white/20" />

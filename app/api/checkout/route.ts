@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../../../lib/supabase";
+import { infosLivraison, prixLivraison, ModeLivraison, LIBELLES_LIVRAISON } from "../../../lib/livraison";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -131,6 +132,48 @@ export async function POST(req: Request) {
       });
     }
 
+    // Frais de port : un envoi par créateur, au tarif qu'il a fixé (pas de commission dessus)
+    const livraisons: Record<string, string> =
+      body?.livraisons && typeof body.livraisons === "object" ? body.livraisons : {};
+    const vendeurs = Array.from(
+      new Set(Object.values(produits).map((p: any) => (p.seller_id ? String(p.seller_id) : "")))
+    );
+    const idsShops = vendeurs.filter(Boolean);
+    const shops: Record<string, any> = {};
+    if (idsShops.length > 0) {
+      const { data } = await supabase.from("shops").select("*").in("id", idsShops);
+      (data || []).forEach((sh: any) => (shops[String(sh.id)] = sh));
+    }
+    const modesChoisis: Record<string, ModeLivraison> = {};
+    for (const v of vendeurs) {
+      const infos = infosLivraison(shops[v]);
+      const demande = livraisons[v];
+      const mode: ModeLivraison =
+        demande === "domicile" ? "domicile" : demande === "retrait" && infos.retrait ? "retrait" : "point";
+      // Objets lourds : supplément de port fixé par le créateur sur l'article
+      const supplements = Array.from(demandes.values()).reduce((t, d) => {
+        const p = produits[`${d.source}|${d.id}`];
+        const sv = p?.seller_id ? String(p.seller_id) : "";
+        const sup = Number.isInteger(p?.supplement_port_cents) ? p.supplement_port_cents : 0;
+        return sv === v ? t + sup * d.quantite : t;
+      }, 0);
+      const prix = mode === "retrait" ? 0 : prixLivraison(infos, mode) + supplements;
+      modesChoisis[v || "avenue"] = mode;
+      if (prix === 0) continue; // retrait sur place : pas de ligne de paiement
+      const nomBoutique = shops[v]?.name || "Avenue des Créateurs";
+      lineItems.push({
+        price_data: {
+          currency: "eur",
+          product_data: {
+            name: `Livraison – ${nomBoutique} (${LIBELLES_LIVRAISON[mode]})`,
+            metadata: { source: "livraison", mode, seller_id: v, product_id: "", variante: "" },
+          },
+          unit_amount: prix,
+        },
+        quantity: 1,
+      });
+    }
+
     const stripe = new Stripe(cleStripe, { apiVersion: "2024-06-20" as any });
     const origin = new URL(req.url).origin;
 
@@ -140,6 +183,7 @@ export async function POST(req: Request) {
       mode: "payment",
       locale: "fr",
       shipping_address_collection: { allowed_countries: ["BE", "FR", "LU", "NL"] },
+      metadata: { livraisons: JSON.stringify(modesChoisis).slice(0, 490) },
       success_url: `${origin}/panier?paiement=succes`,
       cancel_url: `${origin}/panier?paiement=annule`,
     });

@@ -33,6 +33,7 @@ function CarteMini({ p, i, nomBoutique }: { p: any; i: number; nomBoutique?: str
       variante: "",
       seller_id: p.seller_id || null,
       stock_max: typeof p.stock === "number" ? p.stock : null,
+      supplement_port: p.supplement_port_cents || 0,
     });
     if (fait) {
       setOk(true);

@@ -12,6 +12,7 @@ export type ArticlePanier = {
   quantite: number;
   seller_id?: string | null;
   stock_max?: number | null;
+  supplement_port?: number | null; // objet lourd : ajouté aux frais de port
 };
 
 const CLE = "panier_avenue";

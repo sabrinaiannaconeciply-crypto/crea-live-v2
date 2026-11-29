@@ -285,6 +285,41 @@ grant select, insert, update on public.profiles to authenticated;
 grant select on public.order_items to authenticated;
 grant execute on function public.est_vendeur() to anon, authenticated;
 
+
+-- ----------------------------------------------------------------
+-- 11. LIVRAISON : frais de port par créateur, objets lourds, suivi des colis
+-- ----------------------------------------------------------------
+alter table public.shops add column if not exists frais_point_cents integer;
+alter table public.shops add column if not exists frais_domicile_cents integer;
+alter table public.shops add column if not exists retrait_sur_place boolean not null default false;
+alter table public.shops add column if not exists adresse_boutique text;
+alter table public.articles add column if not exists supplement_port_cents integer not null default 0;
+alter table public.live_stock add column if not exists supplement_port_cents integer not null default 0;
+alter table public.order_items add column if not exists livraison text;
+alter table public.order_items add column if not exists tracking_number text;
+alter table public.order_items add column if not exists transporteur text;
+alter table public.order_items add column if not exists shipped_at timestamptz;
+
+-- Le créateur marque SA commande comme expédiée (et seulement la sienne)
+create or replace function public.marquer_expedie(p_order uuid, p_numero text, p_transporteur text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.order_items
+     set tracking_number = left(p_numero, 60),
+         transporteur = left(p_transporteur, 30),
+         shipped_at = now()
+   where order_id = p_order
+     and seller_id::text = auth.uid()::text
+     and shipped_at is null;
+end;
+$$;
+revoke execute on function public.marquer_expedie(uuid, text, text) from public, anon;
+grant execute on function public.marquer_expedie(uuid, text, text) to authenticated;
+
 -- ================================================================
 -- OPTIONNEL : rattacher les anciens produits (créés sans vendeur) à VOTRE compte.
 -- 1) Supabase > Authentication > Users : copiez votre « User UID »

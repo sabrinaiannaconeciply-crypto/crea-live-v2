@@ -95,6 +95,16 @@ export default function PageCreateur() {
           <div className="flex-1 md:pb-2">
             {infos && <p className="surtitre">{infos}</p>}
             <h1 className="tag text-4xl md:text-6xl leading-[0.95] -rotate-2 mt-1">{boutique.name}</h1>
+            {(boutique as any).adresse_boutique && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((boutique as any).adresse_boutique)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm text-cyan-400 hover:text-cyan-300 mt-3"
+              >
+                📍 Boutique sur place : {(boutique as any).adresse_boutique}
+              </a>
+            )}
             <p className="text-sm text-stone-300 mt-3">
               {instagram ? `@${instagram}` : ""}
               {instagram && depuis ? " · " : ""}

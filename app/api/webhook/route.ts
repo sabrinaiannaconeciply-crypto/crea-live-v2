@@ -78,6 +78,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Commande non enregistrée." }, { status: 500 });
     }
 
+    let modes: Record<string, string> = {};
+    try {
+      modes = JSON.parse(session.metadata?.livraisons || "{}");
+    } catch {
+      modes = {};
+    }
+
     for (const line of session.line_items?.data ?? []) {
       const meta = (line.price?.product as Stripe.Product | undefined)?.metadata || {};
       const quantity = line.quantity ?? 1;
@@ -88,6 +95,7 @@ export async function POST(req: Request) {
         source: meta.source || null,
         variante: meta.variante || null,
         seller_id: meta.seller_id || null,
+        livraison: modes[meta.seller_id || "avenue"] || null,
         title: line.description ?? "Article",
         unit_price_cents: line.price?.unit_amount ?? 0,
         quantity,

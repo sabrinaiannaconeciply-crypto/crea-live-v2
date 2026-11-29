@@ -10,9 +10,21 @@ import {
   ArticlePanier,
 } from "../../lib/panier";
 import { formatPrix } from "../../lib/format";
+import { supabase } from "../../lib/supabase";
+import {
+  infosLivraison,
+  prixLivraison,
+  InfosLivraison,
+  ModeLivraison,
+  LIBELLES_LIVRAISON,
+} from "../../lib/livraison";
+
+type Groupe = { sellerId: string; nom: string; articles: ArticlePanier[]; livraison: InfosLivraison };
 
 export default function PanierPage() {
   const [panier, setPanier] = useState<ArticlePanier[]>([]);
+  const [shops, setShops] = useState<Record<string, any>>({});
+  const [modes, setModes] = useState<Record<string, ModeLivraison>>({});
   const [pret, setPret] = useState(false);
   const [paiement, setPaiement] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -40,23 +52,60 @@ export default function PanierPage() {
     };
   }, []);
 
-  const total = panier.reduce((t, a) => t + a.price_cents * a.quantite, 0);
+  // Charge les réglages de livraison des créateurs présents dans le panier
+  const idsVendeurs = Array.from(new Set(panier.map((a) => a.seller_id || ""))).filter(Boolean);
+  const cleIds = idsVendeurs.sort().join(",");
+  useEffect(() => {
+    if (!cleIds) return;
+    supabase
+      .from("shops")
+      .select("*")
+      .in("id", cleIds.split(","))
+      .then(({ data }) => {
+        const res: Record<string, any> = {};
+        (data || []).forEach((s: any) => (res[String(s.id)] = s));
+        setShops(res);
+      });
+  }, [cleIds]);
+
+  // Regroupe les articles par créateur
+  const groupes: Groupe[] = [];
+  panier.forEach((a) => {
+    const id = a.seller_id || "";
+    let g = groupes.find((x) => x.sellerId === id);
+    if (!g) {
+      g = { sellerId: id, nom: shops[id]?.name || "Avenue des Créateurs", articles: [], livraison: infosLivraison(shops[id]) };
+      groupes.push(g);
+    }
+    g.articles.push(a);
+  });
+
+  const modeDe = (g: Groupe): ModeLivraison => {
+    const m = modes[g.sellerId] || "point";
+    return m === "retrait" && !g.livraison.retrait ? "point" : m;
+  };
+
+  const sousTotal = panier.reduce((t, a) => t + a.price_cents * a.quantite, 0);
+  const portGroupe = (g: Groupe, m: ModeLivraison) =>
+    m === "retrait"
+      ? 0
+      : prixLivraison(g.livraison, m) + g.articles.reduce((t, a) => t + (a.supplement_port || 0) * a.quantite, 0);
+  const port = groupes.reduce((t, g) => t + portGroupe(g, modeDe(g)), 0);
+  const total = sousTotal + port;
   const nb = panier.reduce((t, a) => t + a.quantite, 0);
 
   const payer = async () => {
     setErreur("");
     setPaiement(true);
     try {
+      const livraisons: Record<string, ModeLivraison> = {};
+      groupes.forEach((g) => (livraisons[g.sellerId] = modeDe(g)));
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: panier.map((a) => ({
-            id: a.id,
-            source: a.source,
-            variante: a.variante,
-            quantite: a.quantite,
-          })),
+          items: panier.map((a) => ({ id: a.id, source: a.source, variante: a.variante, quantite: a.quantite })),
+          livraisons,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -72,23 +121,21 @@ export default function PanierPage() {
   };
 
   return (
-    <main className="conteneur py-16 max-w-5xl">
+    <main className="conteneur py-14 max-w-5xl">
       <h1 className="titre-page mb-10">Mon panier</h1>
 
       {statut === "succes" && (
         <div className="alerte-ok mb-8">
-          Merci pour votre commande ! Vous allez recevoir une confirmation par e-mail.
+          Merci pour votre commande ! Le créateur prépare votre colis, vous recevrez le numéro de suivi dès l’envoi.
         </div>
       )}
-      {statut === "annule" && (
-        <div className="alerte-erreur mb-8">Paiement annulé. Votre panier est toujours là.</div>
-      )}
+      {statut === "annule" && <div className="alerte-erreur mb-8">Paiement annulé. Votre panier est toujours là.</div>}
 
       {!pret ? (
-        <p className="text-stone-500">Chargement…</p>
+        <p className="text-stone-400">Chargement…</p>
       ) : panier.length === 0 ? (
-        <div className="carte p-16 text-center">
-          <p className="text-stone-400 text-lg mb-8">Votre panier est vide.</p>
+        <div className="carte p-14 text-center">
+          <p className="text-stone-300 text-lg mb-8">Votre panier est vide.</p>
           <div className="flex flex-wrap gap-4 justify-center">
             <Link href="/boutique" className="btn-or">Voir la boutique</Link>
             <Link href="/live" className="btn-contour">Voir les vidéos</Link>
@@ -96,61 +143,94 @@ export default function PanierPage() {
         </div>
       ) : (
         <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
-          <ul className="carte divide-y divide-white/10">
-            {panier.map((a) => (
-              <li key={`${a.source}-${a.id}-${a.variante}`} className="p-5 flex gap-5 items-center">
-                {a.image_url ? (
-                  <img src={a.image_url} alt={a.title} className="w-20 h-20 object-cover rounded-xl border border-white/10 flex-shrink-0" />
-                ) : (
-                  <div className="w-20 h-20 bg-white/5 rounded-xl flex-shrink-0" />
-                )}
-                <div className="flex-grow min-w-0">
-                  <p className="font-bold text-lg text-white truncate">{a.title}</p>
-                  {a.variante && <p className="text-sm text-stone-400">Option : {a.variante}</p>}
-                  <p className="text-white font-bold mt-1">{formatPrix(a.price_cents)}</p>
-                  <button
-                    type="button"
-                    onClick={() => retirerDuPanier(a.id, a.variante, a.source)}
-                    className="btn-danger mt-2"
-                  >
-                    Retirer
-                  </button>
-                </div>
-                <div className="flex items-center border border-white/20 rounded-full">
-                  <button
-                    type="button"
-                    aria-label="Diminuer"
-                    onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite - 1)}
-                    className="w-9 h-9 text-stone-300 hover:text-cyan-400"
-                  >
-                    −
-                  </button>
-                  <span className="w-8 text-center">{a.quantite}</span>
-                  <button
-                    type="button"
-                    aria-label="Augmenter"
-                    disabled={typeof a.stock_max === "number" && a.quantite >= a.stock_max}
-                    onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite + 1)}
-                    className="w-9 h-9 text-stone-300 hover:text-cyan-400 disabled:opacity-30"
-                  >
-                    +
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-6">
+            {groupes.map((g) => {
+              const mode = modeDe(g);
+              const options: ModeLivraison[] = g.livraison.retrait ? ["point", "domicile", "retrait"] : ["point", "domicile"];
+              return (
+                <section key={g.sellerId || "avenue"} className="carte overflow-hidden">
+                  <div className="px-5 py-3 border-b border-white/10 flex items-center justify-between gap-3">
+                    <p className="text-sm">
+                      Vendu par{" "}
+                      {g.sellerId ? (
+                        <Link href={`/createur/${g.sellerId}`} className="font-bold text-cyan-400 hover:text-cyan-300">{g.nom}</Link>
+                      ) : (
+                        <span className="font-bold">{g.nom}</span>
+                      )}
+                    </p>
+                  </div>
+                  <ul className="divide-y divide-white/10">
+                    {g.articles.map((a) => (
+                      <li key={`${a.source}-${a.id}-${a.variante}`} className="p-4 md:p-5 flex gap-4 items-center">
+                        {a.image_url ? (
+                          <img src={a.image_url} alt={a.title} className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-lg border border-white/10 flex-shrink-0" />
+                        ) : (
+                          <div className="w-16 h-16 md:w-20 md:h-20 bg-white/5 rounded-lg flex-shrink-0" />
+                        )}
+                        <div className="flex-grow min-w-0">
+                          <p className="font-bold truncate">{a.title}</p>
+                          {a.variante && <p className="text-sm text-stone-400">Option : {a.variante}</p>}
+                          <p className="font-bold mt-0.5">{formatPrix(a.price_cents)}</p>
+                          <button type="button" onClick={() => retirerDuPanier(a.id, a.variante, a.source)} className="btn-danger mt-1">
+                            Retirer
+                          </button>
+                        </div>
+                        <div className="flex items-center border border-white/20 rounded-full">
+                          <button type="button" aria-label="Diminuer" onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite - 1)} className="w-9 h-9 text-stone-300 hover:text-cyan-400">−</button>
+                          <span className="w-7 text-center">{a.quantite}</span>
+                          <button
+                            type="button"
+                            aria-label="Augmenter"
+                            disabled={typeof a.stock_max === "number" && a.quantite >= a.stock_max}
+                            onClick={() => changerQuantite(a.id, a.source, a.variante, a.quantite + 1)}
+                            className="w-9 h-9 text-stone-300 hover:text-cyan-400 disabled:opacity-30"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <fieldset className="px-5 py-4 border-t border-white/10 bg-black/20">
+                    <legend className="sr-only">Livraison pour {g.nom}</legend>
+                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-stone-400 mb-2">Livraison</p>
+                    <div className="space-y-2">
+                      {options.map((m) => (
+                        <label key={m} className="flex items-center justify-between gap-3 text-sm cursor-pointer">
+                          <span className="flex items-center gap-2.5">
+                            <input
+                              type="radio"
+                              name={`livraison-${g.sellerId || "avenue"}`}
+                              checked={mode === m}
+                              onChange={() => setModes({ ...modes, [g.sellerId]: m })}
+                              className="accent-cyan-400"
+                            />
+                            {LIBELLES_LIVRAISON[m]}
+                          </span>
+                          <span className="font-semibold">{m === "retrait" ? "Gratuit" : formatPrix(portGroupe(g, m))}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {mode === "retrait" && g.livraison.adresseBoutique && (
+                      <p className="text-xs text-stone-400 mt-2">À retirer : {g.livraison.adresseBoutique}</p>
+                    )}
+                  </fieldset>
+                </section>
+              );
+            })}
+          </div>
 
           <aside className="carte p-6 lg:sticky lg:top-24">
-            <h2 className="font-serif text-2xl text-white mb-5">Récapitulatif</h2>
+            <h2 className="font-serif uppercase text-2xl mb-5">Récapitulatif</h2>
             <div className="flex justify-between text-stone-300 mb-2">
               <span>{nb} article{nb > 1 ? "s" : ""}</span>
-              <span>{formatPrix(total)}</span>
+              <span>{formatPrix(sousTotal)}</span>
             </div>
-            <div className="flex justify-between text-stone-500 text-sm mb-5">
-              <span>Livraison</span>
-              <span>calculée au paiement</span>
+            <div className="flex justify-between text-stone-300 mb-5">
+              <span>Livraison{groupes.length > 1 ? ` (${groupes.length} créateurs)` : ""}</span>
+              <span>{port === 0 ? "Gratuit" : formatPrix(port)}</span>
             </div>
-            <div className="flex justify-between text-xl font-semibold border-t border-white/10 pt-4 mb-6">
+            <div className="flex justify-between text-xl font-bold border-t border-white/10 pt-4 mb-6">
               <span>Total</span>
               <span className="text-cyan-400">{formatPrix(total)}</span>
             </div>

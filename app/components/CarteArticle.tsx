@@ -36,6 +36,9 @@ export default function CarteArticle({ article: p, nomBoutique }: Props) {
           {p.categorie ? `${p.categorie} · ` : ""}
           {typeof p.stock === "number" ? (p.stock > 0 ? `${p.stock} en stock` : "Épuisé") : ""}
         </p>
+        {p.supplement_port_cents > 0 && (
+          <p className="text-[11px] text-stone-500 mt-0.5">Objet lourd : port + {formatPrix(p.supplement_port_cents)}</p>
+        )}
         <div className="mt-auto pt-3">
           <AjoutPanier source="boutique" produit={p} compact />
         </div>

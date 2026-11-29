@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { supabase, envoyerFichier } from "../../../lib/supabase";
 import type { Boutique } from "../../../lib/compte";
+import { FRAIS_DEFAUT } from "../../../lib/livraison";
+import { prixEnCentimes } from "../../../lib/format";
 
 export const CATEGORIES = [
   "Vêtement",
@@ -29,6 +31,12 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
   const [website, setWebsite] = useState(boutique?.website || "");
   const [logoUrl, setLogoUrl] = useState(boutique?.logo_url || "");
   const [logo, setLogo] = useState<File | null>(null);
+  const b: any = boutique || {};
+  const euros = (c: any, d: number) => ((Number.isInteger(c) ? c : d) / 100).toFixed(2).replace(".", ",");
+  const [fraisPoint, setFraisPoint] = useState(euros(b.frais_point_cents, FRAIS_DEFAUT.point));
+  const [fraisDomicile, setFraisDomicile] = useState(euros(b.frais_domicile_cents, FRAIS_DEFAUT.domicile));
+  const [retrait, setRetrait] = useState<boolean>(!!b.retrait_sur_place);
+  const [adresseBoutique, setAdresseBoutique] = useState<string>(b.adresse_boutique || "");
   const [coverUrl, setCoverUrl] = useState(boutique?.cover_url || "");
   const [cover, setCover] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -39,6 +47,16 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
     setMessage(null);
     if (name.trim().length < 2) {
       setMessage({ texte: "Le nom de la boutique est obligatoire.", ok: false });
+      return;
+    }
+    const centsPoint = fraisPoint.trim() === "0" ? 0 : prixEnCentimes(fraisPoint);
+    const centsDomicile = fraisDomicile.trim() === "0" ? 0 : prixEnCentimes(fraisDomicile);
+    if (centsPoint === null || centsDomicile === null) {
+      setMessage({ texte: "Indique des frais de port valides (ex. 5,40).", ok: false });
+      return;
+    }
+    if (retrait && adresseBoutique.trim().length < 8) {
+      setMessage({ texte: "Pour le retrait sur place, indique l’adresse complète de ta boutique.", ok: false });
       return;
     }
     setSaving(true);
@@ -60,6 +78,10 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
           logo_url: url || null,
           // envoyée seulement si une couverture existe (colonne ajoutée par le script SQL)
           ...(urlCover ? { cover_url: urlCover } : {}),
+          frais_point_cents: centsPoint,
+          frais_domicile_cents: centsDomicile,
+          retrait_sur_place: retrait,
+          adresse_boutique: adresseBoutique.trim() || null,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
@@ -145,6 +167,35 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
         <div>
           <label htmlFor="b-web" className="label">Site web</label>
           <input id="b-web" type="text" value={website} onChange={(e) => setWebsite(e.target.value)} className="champ" placeholder="www.monsite.be" />
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 pt-5 space-y-4">
+        <div>
+          <h3 className="font-serif uppercase text-xl text-cyan-400">Livraison</h3>
+          <p className="text-sm text-stone-400 mt-1">
+            Tes frais de port, payés par le client et reversés avec ta vente pour payer ton étiquette. Pas de commission dessus.
+            Tarifs bpost 2026 en ligne (0-2 kg) : point poste 5,40 €, domicile 7,10 €.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label htmlFor="b-fp" className="label">Point poste / point colis (€)</label>
+            <input id="b-fp" type="text" inputMode="decimal" value={fraisPoint} onChange={(e) => setFraisPoint(e.target.value)} className="champ" />
+          </div>
+          <div>
+            <label htmlFor="b-fd" className="label">Livraison à domicile (€)</label>
+            <input id="b-fd" type="text" inputMode="decimal" value={fraisDomicile} onChange={(e) => setFraisDomicile(e.target.value)} className="champ" />
+          </div>
+        </div>
+        <label className="flex items-start gap-3 text-sm text-stone-300 cursor-pointer">
+          <input type="checkbox" checked={retrait} onChange={(e) => setRetrait(e.target.checked)} className="mt-1 accent-cyan-400" />
+          <span>J’ai une boutique ou un atelier : les clients peuvent venir chercher leur commande gratuitement.</span>
+        </label>
+        <div>
+          <label htmlFor="b-adr" className="label">Adresse de la boutique (affichée sur ton profil)</label>
+          <input id="b-adr" type="text" value={adresseBoutique} onChange={(e) => setAdresseBoutique(e.target.value)} className="champ" placeholder="Rue, numéro, code postal, ville" />
+          <p className="text-xs text-stone-500 mt-1.5">Facultatif. Laisse vide si tu travailles chez toi et ne reçois pas de clients.</p>
         </div>
       </div>
 
