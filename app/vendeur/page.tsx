@@ -56,6 +56,12 @@ export default function VendeurPage() {
     chargerTout();
   }, [chargerTout]);
 
+  // Lien direct vers un onglet : /vendeur?onglet=boutique
+  useEffect(() => {
+    const o = new URLSearchParams(window.location.search).get("onglet");
+    if (o === "boutique" || o === "articles" || o === "videos" || o === "ventes") setOnglet(o);
+  }, []);
+
   /** Transforme un compte acheteur en compte créateur. */
   const devenirCreateur = async (e: React.FormEvent) => {
     e.preventDefault();

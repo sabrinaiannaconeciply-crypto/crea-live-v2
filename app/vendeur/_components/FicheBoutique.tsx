@@ -112,18 +112,20 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
       {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
 
       <div>
-        <p className="label">Photo de couverture (en haut de ta page)</p>
+        <p className="label">1. Photo de couverture (la grande image en haut de ta page)</p>
         <div className="relative h-32 rounded-lg overflow-hidden border border-white/10 bg-gradient-to-r from-indigo-950 via-purple-950 to-sky-950">
           {apercuCover && <img src={apercuCover} alt="" className="w-full h-full object-cover rounded-none" />}
-          <label className="btn-discret cursor-pointer absolute right-3 bottom-3 bg-black/70">
-            {apercuCover ? "Changer la couverture" : "Ajouter une couverture"}
+          <label className="btn-or cursor-pointer absolute right-3 bottom-3 px-4 py-2 text-xs">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" /></svg>
+            {apercuCover ? "Changer la couverture" : "Importer une photo de couverture"}
             <input type="file" accept="image/*" className="hidden" onChange={(e) => setCover(e.target.files?.[0] || null)} />
           </label>
         </div>
         <p className="text-xs text-stone-500 mt-1.5">Une photo large de ton atelier ou de tes créations (format paysage).</p>
       </div>
 
-      <div className="flex items-center gap-5">
+      <p className="label">2. Ton logo ou ta photo de profil (le rond sur ta page)</p>
+      <div className="flex flex-wrap items-center gap-5 -mt-3">
         {apercu ? (
           <img src={apercu} alt="Logo" className="w-20 h-20 rounded-full object-cover border border-cyan-400" />
         ) : (
@@ -131,10 +133,12 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
             {(name || "?").charAt(0).toUpperCase()}
           </div>
         )}
-        <label className="btn-discret cursor-pointer">
-          {apercu ? "Changer le logo" : "Ajouter un logo"}
+        <label className="btn-or cursor-pointer px-4 py-2.5 text-xs">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" /></svg>
+          {apercu ? "Changer mon logo / ma photo" : "Importer mon logo ou ma photo"}
           <input type="file" accept="image/*" className="hidden" onChange={(e) => setLogo(e.target.files?.[0] || null)} />
         </label>
+        <p className="text-xs text-stone-500 w-full">JPG ou PNG, de préférence carré. N’oublie pas de cliquer sur « Enregistrer ma vitrine » en bas.</p>
       </div>
 
       <div>

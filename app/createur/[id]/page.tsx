@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
-import { chargerBoutique, Boutique } from "../../../lib/compte";
+import { chargerBoutique, Boutique, useCompte } from "../../../lib/compte";
 import CarteArticle from "../../components/CarteArticle";
 import CarteVideo from "../../components/CarteVideo";
 import BoutonPartager from "../../components/BoutonPartager";
@@ -19,6 +19,7 @@ export default function PageCreateur() {
   const [articles, setArticles] = useState<any[]>([]);
   const [videos, setVideos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useCompte();
 
   useEffect(() => {
     if (!id) return;
@@ -49,6 +50,7 @@ export default function PageCreateur() {
     );
   }
 
+  const estProprio = !!user && user.id === id;
   const instagram = boutique.instagram?.replace(/^@/, "").trim();
   const site = boutique.website ? (boutique.website.startsWith("http") ? boutique.website : `https://${boutique.website}`) : "";
   const depuis = boutique.created_at
@@ -71,7 +73,13 @@ export default function PageCreateur() {
               <img src="/da/splash-vert.svg" alt="" className="absolute left-1/2 -bottom-24 w-44 opacity-40 rounded-none" />
             </div>
           )}
-          <div className="absolute right-3 top-3 md:right-6 md:top-5">
+          <div className="absolute right-3 top-3 md:right-6 md:top-5 flex gap-2">
+            {estProprio && (
+              <Link href="/vendeur?onglet=boutique" className="btn-discret bg-black/70">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" /></svg>
+                Changer la couverture
+              </Link>
+            )}
             <BoutonPartager titre={boutique.name} />
           </div>
         </div>
@@ -90,6 +98,15 @@ export default function PageCreateur() {
               <div className="relative w-28 h-28 md:w-40 md:h-40 rounded-full bg-[#2a2433] border-4 border-[#0b0b0b] ring-[3px] ring-pink-500 flex items-center justify-center font-serif text-5xl text-cyan-400">
                 {boutique.name.charAt(0).toUpperCase()}
               </div>
+            )}
+            {estProprio && (
+              <Link
+                href="/vendeur?onglet=boutique"
+                aria-label="Changer mon logo ou ma photo"
+                className="absolute bottom-1 right-1 w-10 h-10 rounded-full bg-cyan-400 text-black flex items-center justify-center border-2 border-[#0b0b0b] hover:bg-cyan-300"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" /></svg>
+              </Link>
             )}
           </div>
           <div className="flex-1 md:pb-2">
