@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
@@ -23,6 +23,12 @@ export default function VendeurPage() {
   const [loading, setLoading] = useState(true);
   const [onglet, setOnglet] = useState<Onglet>("articles");
   const [paiements, setPaiements] = useState<EtatPaiements>("aucun");
+  const refOnglets = useRef<HTMLDivElement>(null);
+  // Depuis le parcours : ouvre l'onglet ET fait défiler la page jusqu'à lui
+  const allerA = (o: Onglet) => {
+    setOnglet(o);
+    setTimeout(() => refOnglets.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   // Pour « Devenir créateur »
   const [nomBoutique, setNomBoutique] = useState("");
@@ -169,10 +175,10 @@ export default function VendeurPage() {
         nbArticles={articles.length}
         nbVideos={videos.length}
         paiementsActifs={paiements === "actif"}
-        onAller={setOnglet}
+        onAller={allerA}
       />
 
-      <div className="flex gap-1 border-b border-white/10 mb-8 overflow-x-auto">
+      <div ref={refOnglets} className="flex gap-1 border-b border-white/10 mb-8 overflow-x-auto scroll-mt-28">
         {ONGLETS.map((o) => (
           <button
             key={o.id}

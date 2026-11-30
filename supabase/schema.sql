@@ -375,3 +375,14 @@ grant execute on function public.marquer_expedie(uuid, text, text) to authentica
 -- update public.articles   set seller_id = 'VOTRE-UID' where seller_id is null;
 -- update public.live_stock set seller_id = 'VOTRE-UID' where seller_id is null;
 -- ================================================================
+
+-- ----------------------------------------------------------------
+-- 13. DROITS DU SERVEUR (clé service_role) : paiements, commandes, webhook
+-- ----------------------------------------------------------------
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;

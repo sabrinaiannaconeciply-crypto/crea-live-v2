@@ -61,6 +61,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: lien.url });
   } catch (err: any) {
     console.error("activer paiements", err);
-    return NextResponse.json({ error: "Stripe ne répond pas pour le moment. Réessaie plus tard." }, { status: 500 });
+    const detail = typeof err?.message === "string" ? ` (Stripe : ${err.message.slice(0, 300)})` : "";
+    return NextResponse.json({ error: `Stripe a refusé la demande.${detail}` }, { status: 500 });
   }
 }
