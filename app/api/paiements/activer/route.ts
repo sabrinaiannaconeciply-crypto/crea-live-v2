@@ -60,7 +60,6 @@ export async function POST(req: Request) {
       use_case: {
         type: "account_onboarding",
         account_onboarding: {
-          configurations: ["merchant"],
           refresh_url: `${origin}/vendeur?onglet=paiements&stripe=relancer`,
           return_url: `${origin}/vendeur?onglet=paiements&stripe=retour`,
         },
