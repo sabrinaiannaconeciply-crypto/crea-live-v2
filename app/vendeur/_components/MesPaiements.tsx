@@ -54,7 +54,7 @@ export default function MesPaiements({ etat, onChange }: Props) {
         {etat === "actif" ? (
           <>
             <h2 className="font-serif text-3xl text-white">Paiements activés ✓</h2>
-            <p className="puce-active inline-block">Identité vérifiée ✓</p>
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-emerald-300 border border-emerald-400/60 rounded-full px-3 py-1">✓ Identité vérifiée</p>
             <p className="text-stone-300">
               Tes clients peuvent acheter tes créations. L’argent arrive directement sur ton compte Stripe, puis sur ton compte
               bancaire.

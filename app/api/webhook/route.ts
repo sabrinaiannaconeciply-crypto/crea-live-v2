@@ -105,7 +105,7 @@ export async function POST(req: Request) {
       const meta = (line.price?.product as Stripe.Product | undefined)?.metadata || {};
       const quantity = line.quantity ?? 1;
 
-      await admin.from("order_items").insert({
+      const { error: erreurLigne } = await admin.from("order_items").insert({
         order_id: order.id,
         product_id: meta.product_id || null,
         source: meta.source || null,
@@ -119,6 +119,7 @@ export async function POST(req: Request) {
         shipping_name: nomClient,
         shipping_address: adresse ? { ...adresse, phone: session.customer_details?.phone ?? null } : null,
       });
+      if (erreurLigne) console.error("order_items insert", meta.source, erreurLigne);
 
       if (meta.product_id && meta.source && meta.source !== "livraison") {
         await admin.rpc("take_stock", {

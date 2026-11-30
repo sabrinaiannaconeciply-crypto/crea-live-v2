@@ -386,3 +386,10 @@ grant execute on all functions in schema public to service_role;
 alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
 alter default privileges in schema public grant execute on functions to service_role;
+
+-- ----------------------------------------------------------------
+-- 14. order_items.product_id : ancien lien vers la table du premier site (boutique_products)
+--     supprimé ; l'id peut venir de « articles » ou de « live_stock ».
+-- ----------------------------------------------------------------
+alter table public.order_items drop constraint if exists order_items_product_id_fkey;
+alter table public.order_items alter column product_id type text using product_id::text;
