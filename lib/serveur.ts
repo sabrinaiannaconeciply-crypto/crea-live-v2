@@ -34,3 +34,19 @@ export async function synchroniserCompte(admin: SupabaseClient, compte: Stripe.A
     .eq("stripe_account_id", compte.id);
   return { actifs, envoyees };
 }
+
+/** Appel à l'API v2 de Stripe (création des comptes créateurs). */
+export async function stripeV2(chemin: string, corps: Record<string, any>) {
+  const res = await fetch(`https://api.stripe.com${chemin}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+      "Stripe-Version": "2026-11-18.endive",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(corps),
+  });
+  const json: any = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json?.error?.message || `Erreur Stripe ${res.status}`);
+  return json;
+}

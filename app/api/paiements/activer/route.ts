@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { stripeServeur, supabaseAdmin, utilisateurConnecte } from "../../../../lib/serveur";
+import { stripeServeur, stripeV2, supabaseAdmin, utilisateurConnecte } from "../../../../lib/serveur";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,14 +33,17 @@ export async function POST(req: Request) {
     let compteId = existant?.stripe_account_id as string | undefined;
     if (!compteId) {
       const { data: shop } = await admin.from("shops").select("name").eq("id", user.id).maybeSingle();
-      const compte = await stripe.accounts.create({
-        type: "standard",
-        country: "BE",
-        email: user.email || undefined,
-        business_profile: {
-          name: shop?.name || undefined,
-          url: `${origin}/createur/${user.id}`,
-          product_description: "Créations artisanales vendues sur Avenue des Créateurs",
+      // Compte « complet » (comme Standard) : le créateur a son propre tableau de bord Stripe,
+      // Stripe prélève ses frais chez lui et gère le risque (pas la plateforme).
+      const compte = await stripeV2("/v2/core/accounts", {
+        contact_email: user.email || undefined,
+        display_name: shop?.name || undefined,
+        identity: { country: "be" },
+        dashboard: "full",
+        configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+        defaults: {
+          currency: "eur",
+          responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
         },
         metadata: { seller_id: user.id },
       });
@@ -52,11 +55,16 @@ export async function POST(req: Request) {
       }
     }
 
-    const lien = await stripe.accountLinks.create({
+    const lien = await stripeV2("/v2/core/account_links", {
       account: compteId,
-      type: "account_onboarding",
-      refresh_url: `${origin}/vendeur?onglet=paiements&stripe=relancer`,
-      return_url: `${origin}/vendeur?onglet=paiements&stripe=retour`,
+      use_case: {
+        type: "account_onboarding",
+        account_onboarding: {
+          configurations: ["merchant"],
+          refresh_url: `${origin}/vendeur?onglet=paiements&stripe=relancer`,
+          return_url: `${origin}/vendeur?onglet=paiements&stripe=retour`,
+        },
+      },
     });
     return NextResponse.json({ url: lien.url });
   } catch (err: any) {
