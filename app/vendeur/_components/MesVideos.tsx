@@ -113,7 +113,7 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
 
         <div>
           <label htmlFor="v-video" className="label">Vidéo MP4 * (50 Mo max)</label>
-          <input key={`v${cleFichiers}`} id="v-video" type="file" accept="video/mp4,video/quicktime,video/*" onChange={(e) => setVideo(e.target.files?.[0] || null)} className={classeFichier} />
+          <input key={`v${cleFichiers}`} id="v-video" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp,.MP4,.MOV" onChange={(e) => setVideo(e.target.files?.[0] || null)} className={classeFichier} />
         </div>
         <div>
           <label htmlFor="v-title" className="label">Nom du produit *</label>
