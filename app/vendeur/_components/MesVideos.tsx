@@ -23,6 +23,17 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
   const [cleFichiers, setCleFichiers] = useState(0);
 
   const envoi = etape !== "";
+  const estVideo = (f: File) => f.type.startsWith("video/") || /\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name);
+  // Si une vidéo est choisie dans le champ « photo », on la range au bon endroit
+  const choisirImage = (f: File | null) => {
+    if (f && estVideo(f)) {
+      setVideo(f);
+      setMessage({ texte: "C’était une vidéo : je l’ai mise dans le champ « Ta vidéo ». Ajoute une photo seulement si tu veux.", ok: true });
+      setCleFichiers((k) => k + 1);
+      return;
+    }
+    setImage(f);
+  };
 
   const publier = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +44,7 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
       return;
     }
     if (!video) {
-      setMessage({ texte: "Choisissez une vidéo (MP4).", ok: false });
+      setMessage({ texte: "Choisis d’abord ta vidéo dans la grande case « 1. Ta vidéo » tout en haut.", ok: false });
       return;
     }
     if (video.size > TAILLE_MAX_FICHIER) {
@@ -112,8 +123,32 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
         {message && <div className={message.ok ? "alerte-ok" : "alerte-erreur"}>{message.texte}</div>}
 
         <div>
-          <label htmlFor="v-video" className="label">Vidéo MP4 * (50 Mo max)</label>
-          <input key={`v${cleFichiers}`} id="v-video" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp,.MP4,.MOV" onChange={(e) => setVideo(e.target.files?.[0] || null)} className={classeFichier} />
+          <p className="label">1. Ta vidéo * <span className="text-stone-500 font-normal">(MP4 ou MOV, 50 Mo max)</span></p>
+          <label
+            htmlFor="v-video"
+            className={`flex flex-col items-center justify-center gap-1 border-2 border-dashed rounded-2xl p-5 cursor-pointer text-center transition ${
+              video ? "border-emerald-400 bg-emerald-400/10" : "border-cyan-400/60 hover:bg-cyan-400/10"
+            }`}
+          >
+            <span className="text-3xl" aria-hidden="true">🎬</span>
+            {video ? (
+              <>
+                <span className="font-bold text-emerald-300">✓ Vidéo choisie</span>
+                <span className="text-xs text-stone-400 break-all">{video.name} · {(video.size / 1024 / 1024).toFixed(1)} Mo</span>
+                <span className="text-xs text-cyan-400 underline">Changer de vidéo</span>
+              </>
+            ) : (
+              <span className="font-bold text-cyan-400">Clique ici pour choisir ta vidéo</span>
+            )}
+          </label>
+          <input
+            key={`v${cleFichiers}`}
+            id="v-video"
+            type="file"
+            accept="video/*,.mp4,.mov,.m4v,.webm,.3gp"
+            onChange={(e) => setVideo(e.target.files?.[0] || null)}
+            className="sr-only"
+          />
         </div>
         <div>
           <label htmlFor="v-title" className="label">Nom du produit *</label>
@@ -144,8 +179,8 @@ export default function MesVideos({ userId, videos, onChange }: Props) {
         </div>
 
         <div>
-          <label htmlFor="v-img" className="label">Photo du produit (miniature)</label>
-          <input key={`i${cleFichiers}`} id="v-img" type="file" accept="image/*" onChange={(e) => setImage(e.target.files?.[0] || null)} className={classeFichier} />
+          <label htmlFor="v-img" className="label">2. Photo miniature <span className="text-stone-500 font-normal">(facultatif, une image : JPG ou PNG)</span></label>
+          <input key={`i${cleFichiers}`} id="v-img" type="file" accept="image/*" onChange={(e) => choisirImage(e.target.files?.[0] || null)} className={classeFichier} />
         </div>
 
         <button type="submit" disabled={envoi} className="btn-or w-full">
