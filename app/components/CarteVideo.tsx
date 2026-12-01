@@ -12,7 +12,10 @@ export default function CarteVideo({ produit: p, nomBoutique }: Props) {
   return (
     <div className="carte overflow-hidden flex flex-col">
       {p.video_url ? (
-        <div className="bg-black aspect-[4/5]">
+        <div className="bg-black aspect-[4/5] relative">
+          <span className="absolute top-2 left-2 z-10 text-[11px] font-bold bg-black/70 text-white rounded-full px-2.5 py-1 pointer-events-none">
+            🎥 Filmé par le créateur
+          </span>
           <video
             src={p.video_url}
             controls

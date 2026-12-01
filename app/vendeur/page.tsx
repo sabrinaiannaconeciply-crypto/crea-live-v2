@@ -150,12 +150,12 @@ export default function VendeurPage() {
     );
   }
 
-  const ONGLETS: { id: Onglet; label: string }[] = [
-    { id: "articles", label: `Boutique (${articles.length}/15)` },
-    { id: "videos", label: `Vidéos (${videos.length})` },
-    { id: "ventes", label: "Ventes" },
-    { id: "boutique", label: "Ma vitrine" },
-    { id: "paiements", label: paiements === "actif" ? "Paiements ✓" : "Paiements" },
+  const ONGLETS: { id: Onglet; label: string; icone: string; aide: string }[] = [
+    { id: "articles", label: "Mes articles", icone: "🛍️", aide: `${articles.length} sur 15 · ajouter, modifier` },
+    { id: "videos", label: "Mes vidéos", icone: "🎥", aide: `${videos.length} vidéo${videos.length > 1 ? "s" : ""} · se filmer` },
+    { id: "ventes", label: "Mes ventes", icone: "📦", aide: "Commandes à expédier" },
+    { id: "boutique", label: "Ma vitrine", icone: "🏪", aide: "Logo, photo, infos, livraison" },
+    { id: "paiements", label: "Paiements", icone: "💳", aide: paiements === "actif" ? "✓ Activés" : "À activer" },
   ];
 
   return (
@@ -194,22 +194,25 @@ export default function VendeurPage() {
         onAller={allerA}
       />
 
-      <div ref={refOnglets} className="flex gap-1 border-b border-white/10 mb-8 overflow-x-auto scroll-mt-28">
+      {/* Gros boutons : on voit tout de suite où aller */}
+      <div ref={refOnglets} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8 scroll-mt-28">
         {ONGLETS.map((o) => (
           <button
             key={o.id}
             type="button"
             onClick={() => setOnglet(o.id)}
-            className={`px-5 py-3 text-sm whitespace-nowrap border-b-2 -mb-px transition ${
-              onglet === o.id
-                ? "border-cyan-400 text-cyan-400"
-                : "border-transparent text-stone-400 hover:text-white"
+            className={`rounded-2xl border-2 p-4 text-left transition ${
+              onglet === o.id ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 bg-[#15141a]/90 hover:border-white/30"
             }`}
           >
-            {o.label}
+            <span className="text-2xl" aria-hidden="true">{o.icone}</span>
+            <span className={`block font-bold mt-1 ${onglet === o.id ? "text-cyan-400" : "text-white"}`}>{o.label}</span>
+            <span className="block text-xs text-stone-400">{o.aide}</span>
           </button>
         ))}
       </div>
+
+
 
       {userId && onglet === "articles" && (
         <MesArticles userId={userId} articles={articles} onChange={() => chargerProduits(userId)} />

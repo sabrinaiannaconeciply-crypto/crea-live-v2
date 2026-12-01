@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "./Header";
+import LogoBadge from "./LogoBadge";
 
 const ATOUTS = [
   { t: "Livraison rapide", d: "Belgique, France, Lux., Pays-Bas", c: "bg-cyan-400" },
@@ -26,8 +26,10 @@ export default function Footer() {
       </div>
       <div className="conteneur py-10 grid gap-8 md:grid-cols-3 text-sm">
         <div>
-          <Logo taille="text-3xl" />
-          <p className="text-stone-400 mt-4">La plateforme qui met les créateurs en lumière.</p>
+          <div className="flex items-center gap-4">
+            <LogoBadge taille={110} />
+            <p className="text-stone-400">La plateforme qui met les créateurs en lumière.</p>
+          </div>
         </div>
         <div className="flex flex-col gap-2.5">
           <p className="font-serif uppercase text-lg mb-1">Acheter</p>
