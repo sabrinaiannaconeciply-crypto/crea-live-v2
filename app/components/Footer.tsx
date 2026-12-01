@@ -39,7 +39,7 @@ export default function Footer() {
         <div className="flex flex-col gap-2.5">
           <p className="font-serif uppercase text-lg mb-1">Vendre</p>
           <Link href="/inscription?role=vendeur" className="text-stone-400 hover:text-cyan-400 transition">Ouvrir ma boutique</Link>
-          <Link href="/vendeur" className="text-stone-400 hover:text-cyan-400 transition">Espace créateur</Link>
+          <Link href="/vendeur" className="text-stone-400 hover:text-cyan-400 transition">Ma boutique</Link>
           <Link href="/connexion" className="text-stone-400 hover:text-cyan-400 transition">Connexion</Link>
         </div>
       </div>

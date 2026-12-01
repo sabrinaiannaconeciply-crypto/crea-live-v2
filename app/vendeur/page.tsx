@@ -170,7 +170,7 @@ export default function VendeurPage() {
             </div>
           )}
           <div>
-            <p className="surtitre">Espace créateur</p>
+            <p className="surtitre">Ma boutique</p>
             <h1 className="font-serif text-4xl text-white">{boutique.name}</h1>
           </div>
         </div>

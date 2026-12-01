@@ -39,25 +39,22 @@ export default function Header() {
         : "text-white/80 hover:text-cyan-400"
     }`;
 
+  // Un seul bouton à droite : « Connexion » (déconnecté), « Ma boutique » (créateur) ou « Mon compte » (acheteur)
   const lienCompte = !user
-    ? null
+    ? { href: "/connexion", label: "Connexion" }
     : profil?.role === "vendeur"
-    ? { href: "/vendeur", label: "Espace créateur" }
+    ? { href: "/vendeur", label: "Ma boutique" }
     : { href: "/profil", label: "Mon compte" };
 
-  const liensCompte = lienCompte ? (
-    <Link href={lienCompte.href} className={classeLien(lienCompte.href)}>
+  const liensCompte = (
+    <Link
+      href={lienCompte.href}
+      className={`uppercase tracking-wide font-semibold border-2 rounded-full px-4 py-2 transition ${
+        estActif(lienCompte.href) ? "border-cyan-400 text-cyan-400" : "border-white/80 hover:border-cyan-400 hover:text-cyan-400"
+      }`}
+    >
       {lienCompte.label}
     </Link>
-  ) : (
-    <>
-      <Link href="/inscription?role=vendeur" className={classeLien("/inscription")}>
-        Devenir créateur
-      </Link>
-      <Link href="/connexion" className="uppercase tracking-wide font-semibold border-2 border-white/80 rounded-full px-4 py-2 hover:border-cyan-400 hover:text-cyan-400 transition">
-        Connexion
-      </Link>
-    </>
   );
 
   return (
