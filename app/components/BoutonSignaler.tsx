@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 
 const MOTIFS = [
   "Copie de marque / contrefaçon",
@@ -21,6 +22,8 @@ export default function BoutonSignaler({ cibleType, cibleId, libelle = "Signaler
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [etat, setEtat] = useState<"" | "envoi" | "ok" | "erreur">("");
+  const [monte, setMonte] = useState(false);
+  useEffect(() => setMonte(true), []);
 
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,8 +59,9 @@ export default function BoutonSignaler({ cibleType, cibleId, libelle = "Signaler
         ⚑ {libelle}
       </button>
 
-      {ouvert && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={fermer}>
+      {ouvert && monte && createPortal(
+        // Affichée au-dessus de toute la page (et pas coincée dans la carte de l'article)
+        <div className="fixed inset-0 z-[100] bg-black/75 flex items-center justify-center p-4 text-left" onClick={fermer}>
           <div className="carte w-full max-w-md p-6 space-y-4" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             {etat === "ok" ? (
               <>
@@ -94,7 +98,8 @@ export default function BoutonSignaler({ cibleType, cibleId, libelle = "Signaler
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
