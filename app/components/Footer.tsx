@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
         ))}
       </div>
-      <div className="conteneur py-10 grid gap-8 md:grid-cols-3 text-sm">
+      <div className="conteneur py-10 grid gap-8 md:grid-cols-4 text-sm">
         <div>
           <div className="flex items-center gap-4">
             <LogoBadge taille={110} />
@@ -43,6 +43,13 @@ export default function Footer() {
           <Link href="/inscription?role=vendeur" className="text-stone-400 hover:text-cyan-400 transition">Ouvrir ma boutique</Link>
           <Link href="/vendeur" className="text-stone-400 hover:text-cyan-400 transition">Ma boutique</Link>
           <Link href="/connexion" className="text-stone-400 hover:text-cyan-400 transition">Connexion</Link>
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <p className="font-serif uppercase text-lg mb-1">Infos et règles</p>
+          <Link href="/conditions" className="text-stone-400 hover:text-cyan-400 transition">Conditions générales</Link>
+          <Link href="/charte" className="text-stone-400 hover:text-cyan-400 transition">Charte des créateurs</Link>
+          <Link href="/confidentialite" className="text-stone-400 hover:text-cyan-400 transition">Confidentialité et mentions légales</Link>
+          <a href="mailto:avenuedescreateurs.be@gmail.com" className="text-stone-400 hover:text-cyan-400 transition">Nous contacter</a>
         </div>
       </div>
       <p className="text-center text-xs text-stone-500 pb-8 px-4">

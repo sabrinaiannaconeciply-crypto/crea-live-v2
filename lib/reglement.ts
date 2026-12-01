@@ -16,6 +16,7 @@ export const CONDITIONS: Bloc[] = [
   {
     titre: "2. Comptes",
     puces: [
+      "Il faut avoir au moins 18 ans pour ouvrir une boutique. Un acheteur mineur doit avoir l’accord de ses parents.",
       "Acheter ne nécessite pas de compte.",
       "Vendre nécessite un compte créateur et l’acceptation de la charte des créateurs.",
       "Chacun garde ses identifiants confidentiels et reste responsable de ce qui est fait avec son compte.",
@@ -26,6 +27,7 @@ export const CONDITIONS: Bloc[] = [
     puces: [
       "Les fiches (photos, description, variantes, stock, prix) sont rédigées par chaque créateur, qui en est seul responsable.",
       "Les prix sont indiqués en euros. Les frais de port de chaque créateur sont affichés dans le panier avant le paiement.",
+      "Ordre d’affichage : les articles et vidéos sont classés du plus récent au plus ancien, et peuvent être filtrés par catégorie. Aucun créateur ne paie pour être mieux placé.",
     ],
   },
   {
@@ -59,6 +61,7 @@ export const CONDITIONS: Bloc[] = [
       "Achat chez un créateur professionnel : 14 jours après réception pour se rétracter, sans justification. L’acheteur prévient le créateur, renvoie l’article (frais de retour à sa charge, sauf mention contraire) et est remboursé dans les 14 jours.",
       "Exceptions légales : articles personnalisés ou faits sur mesure, articles d’hygiène descellés.",
       "Achat chez un créateur particulier : le droit de rétractation légal ne s’applique pas, mais le créateur peut accepter un retour.",
+      "Modèle de rétractation à envoyer au créateur (par e-mail ou via " + CONTACT + ") : « Je vous notifie par la présente ma rétractation du contrat portant sur la vente du bien ci-dessous : [article], commandé le [date] / reçu le [date]. Nom : [ … ]. Adresse : [ … ]. Date : [ … ]. »",
     ],
   },
   {
@@ -97,6 +100,7 @@ export const CHARTE: Bloc[] = [
   {
     titre: "Mes engagements",
     puces: [
+      "J’ai au moins 18 ans.",
       "Je vends mes propres créations : fait main, transformé ou conçu par moi. Pas de revente, pas de dropshipping, pas de produits achetés en gros.",
       "Mes photos montrent le vrai produit ; mes descriptions, tailles, matières et délais sont exacts.",
       "J’indique si je vends en particulier ou en professionnel (avec mon numéro d’entreprise).",
@@ -126,7 +130,10 @@ export const CHARTE: Bloc[] = [
   {
     titre: "Cas particuliers",
     texte: [
-      "Cosmétiques et bougies faits main : autorisés seulement avec les mentions de sécurité obligatoires (composition, avertissements). En cas de doute sur un article, écris-nous à " + CONTACT + " avant de le publier.",
+      "Cosmétiques faits main (savons, crèmes, baumes, sels de bain…) : autorisés uniquement si le créateur dispose du rapport de sécurité obligatoire (CPSR) et a notifié le produit sur le portail européen CPNP. Sans ces documents : interdit.",
+      "Bougies et parfums d’ambiance : étiquette de sécurité obligatoire (pictogrammes et mises en garde).",
+      "Jouets et articles pour bébés : interdits, sauf marquage CE et documents de conformité.",
+      "Pour tout article, les avertissements de sécurité utiles doivent figurer dans la description. En cas de doute, écris-nous à " + CONTACT + " avant de publier.",
     ],
   },
   {
