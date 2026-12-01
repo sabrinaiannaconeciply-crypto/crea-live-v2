@@ -152,8 +152,18 @@ function FicheExpedition({ c, onExpedie }: { c: Commande; onExpedie: () => void 
       p_transporteur: c.livraison === "retrait" ? "retrait" : transporteur,
     });
     setEnvoi(false);
-    if (error) setErreur("Enregistrement impossible : " + error.message);
-    else onExpedie();
+    if (error) {
+      setErreur("Enregistrement impossible : " + error.message);
+      return;
+    }
+    // Prévient le client par e-mail (numéro de suivi)
+    const { data: s } = await supabase.auth.getSession();
+    fetch("/api/expedition", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.session?.access_token || ""}` },
+      body: JSON.stringify({ order: c.orderId }),
+    }).catch(() => {});
+    onExpedie();
   };
 
   return (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "../../lib/supabase";
 
 const MOTIFS = [
   "Copie de marque / contrefaçon",
@@ -26,15 +25,19 @@ export default function BoutonSignaler({ cibleType, cibleId, libelle = "Signaler
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
     setEtat("envoi");
-    const { error } = await supabase.from("signalements").insert({
-      cible_type: cibleType,
-      cible_id: cibleId,
-      motif,
-      message: message.trim().slice(0, 1000) || null,
-      email: email.trim().slice(0, 200) || null,
-      page: window.location.pathname,
-    });
-    setEtat(error ? "erreur" : "ok");
+    const res = await fetch("/api/signalement", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cible_type: cibleType,
+        cible_id: cibleId,
+        motif,
+        message: message.trim(),
+        email: email.trim(),
+        page: window.location.pathname,
+      }),
+    }).catch(() => null);
+    setEtat(res?.ok ? "ok" : "erreur");
   };
 
   const fermer = () => {

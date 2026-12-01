@@ -2,7 +2,7 @@
 export type Bloc = { titre: string; texte?: string[]; puces?: string[] };
 
 export const MAJ_REGLEMENT = "1er décembre 2026";
-export const CONTACT = "[e-mail de contact]";
+export const CONTACT = "avenuedescreateurs.be@gmail.com";
 
 export const CONDITIONS: Bloc[] = [
   {

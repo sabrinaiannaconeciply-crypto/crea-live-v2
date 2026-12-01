@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { stripeServeur, supabaseAdmin } from "../../../../lib/serveur";
 import { dateLimiteExpedition } from "../../../../lib/livraison";
+import { envoyerEmail, bouton, URL_SITE } from "../../../../lib/email";
+import { formatPrix } from "../../../../lib/format";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +24,7 @@ export async function GET(req: Request) {
   const ilYa5Jours = new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString();
   const { data: commandes, error } = await admin
     .from("orders")
-    .select("id, paid_at, stripe_payment_intent_id, stripe_account_id, order_items(livraison, shipped_at)")
+    .select("id, paid_at, stripe_payment_intent_id, stripe_account_id, seller_id, buyer_email, amount_total_cents, order_items(livraison, shipped_at)")
     .eq("status", "paid")
     .is("refunded_at", null)
     .not("stripe_account_id", "is", null)
@@ -61,6 +63,23 @@ export async function GET(req: Request) {
         .eq("id", c.id);
       await admin.from("order_items").update({ rembourse_le: le }).eq("order_id", c.id);
       resultats.push({ commande: c.id, ok: true });
+      const montant = formatPrix((c as any).amount_total_cents || 0);
+      await envoyerEmail(
+        (c as any).buyer_email,
+        "Ta commande a été remboursée",
+        `<p>Le créateur n’a pas expédié ta commande dans les 5 jours ouvrables. Comme promis, tu es <strong>remboursé intégralement (${montant})</strong>.</p>
+         <p>L’argent revient sur ton moyen de paiement sous 5 à 10 jours, selon ta banque.</p>${bouton(URL_SITE, "Découvrir d’autres créations")}`
+      );
+      if ((c as any).seller_id) {
+        const { data: v } = await admin.auth.admin.getUserById((c as any).seller_id);
+        await envoyerEmail(
+          v?.user?.email,
+          "Commande remboursée automatiquement — n’envoie pas le colis",
+          `<p>Aucun numéro de suivi n’a été ajouté dans les 5 jours ouvrables : le client a été remboursé automatiquement (${montant}) et ta commission t’a été rendue.</p>
+           <p><strong>N’envoie pas ce colis.</strong> Plusieurs remboursements automatiques peuvent entraîner la suspension de ta boutique.</p>
+           ${bouton(`${URL_SITE}/vendeur?onglet=ventes`, "Voir mes ventes")}`
+        );
+      }
     } catch (err) {
       console.error("remboursement auto", c.id, err);
       resultats.push({ commande: c.id, ok: false });
