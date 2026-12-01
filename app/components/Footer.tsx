@@ -43,8 +43,11 @@ export default function Footer() {
           <Link href="/connexion" className="text-stone-400 hover:text-cyan-400 transition">Connexion</Link>
         </div>
       </div>
-      <p className="text-center text-xs text-stone-500 pb-8">
-        © {new Date().getFullYear()} Avenue des Créateurs — Tous droits réservés
+      <p className="text-center text-xs text-stone-500 pb-8 px-4">
+        © {new Date().getFullYear()} Avenue des Créateurs —{" "}
+        <Link href="/conditions" className="hover:text-cyan-400">Conditions générales</Link> ·{" "}
+        <Link href="/charte" className="hover:text-cyan-400">Charte des créateurs</Link> ·{" "}
+        <Link href="/confidentialite" className="hover:text-cyan-400">Confidentialité et mentions légales</Link>
       </p>
     </footer>
   );

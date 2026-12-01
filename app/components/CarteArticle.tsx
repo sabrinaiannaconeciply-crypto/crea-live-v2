@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AjoutPanier from "./AjoutPanier";
+import BoutonSignaler from "./BoutonSignaler";
 import { formatPrix } from "../../lib/format";
 
 type Props = {
@@ -41,6 +42,9 @@ export default function CarteArticle({ article: p, nomBoutique }: Props) {
         )}
         <div className="mt-auto pt-3">
           <AjoutPanier source="boutique" produit={p} compact />
+          <div className="text-right mt-1.5">
+            <BoutonSignaler cibleType="article" cibleId={String(p.id)} className="text-[11px] text-stone-600 hover:text-red-400" />
+          </div>
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ import { chargerBoutique, Boutique, useCompte } from "../../../lib/compte";
 import CarteArticle from "../../components/CarteArticle";
 import CarteVideo from "../../components/CarteVideo";
 import BoutonPartager from "../../components/BoutonPartager";
+import BoutonSignaler from "../../components/BoutonSignaler";
 
 const LIMITE = 15;
 
@@ -116,8 +117,15 @@ export default function PageCreateur() {
             {infos && <p className="surtitre">{infos}</p>}
             <h1 className="tag text-4xl md:text-6xl leading-[0.95] -rotate-2 mt-1">{boutique.name}</h1>
             {verifie && (
-              <p className="inline-flex items-center gap-1.5 mt-3 text-xs font-bold uppercase tracking-[0.12em] text-emerald-300 border border-emerald-400/60 rounded-full px-3 py-1">
+              <p className="inline-flex items-center gap-1.5 mt-3 mr-2 text-xs font-bold uppercase tracking-[0.12em] text-emerald-300 border border-emerald-400/60 rounded-full px-3 py-1">
                 ✓ Identité vérifiée
+              </p>
+            )}
+            {(boutique as any).statut_vendeur && (
+              <p className="inline-flex items-center gap-1.5 mt-3 text-xs font-bold uppercase tracking-[0.12em] text-stone-300 border border-white/25 rounded-full px-3 py-1">
+                {(boutique as any).statut_vendeur === "professionnel"
+                  ? `Vendeur professionnel${(boutique as any).numero_entreprise ? " · " + (boutique as any).numero_entreprise : ""}`
+                  : "Vendeur particulier"}
               </p>
             )}
             {(boutique as any).adresse_boutique && (
@@ -135,6 +143,11 @@ export default function PageCreateur() {
               {instagram && depuis ? " · " : ""}
               {depuis ? `membre depuis ${depuis}` : ""}
             </p>
+            {!estProprio && (
+              <div className="mt-2">
+                <BoutonSignaler cibleType="createur" cibleId={id} libelle="Signaler ce créateur" />
+              </div>
+            )}
           </div>
           {(instagram || site) && (
             <div className="flex gap-2 md:pb-3">

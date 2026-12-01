@@ -34,6 +34,7 @@ export default function VendeurPage() {
   const [nomBoutique, setNomBoutique] = useState("");
   const [activation, setActivation] = useState(false);
   const [erreur, setErreur] = useState("");
+  const [charte, setCharte] = useState(false);
   const [bienvenue, setBienvenue] = useState(false);
 
   const chargerProduits = useCallback(async (uid: string) => {
@@ -87,11 +88,17 @@ export default function VendeurPage() {
       setErreur("Donnez un nom à votre boutique.");
       return;
     }
+    if (!charte) {
+      setErreur("Merci d’accepter la charte des créateurs.");
+      return;
+    }
     setActivation(true);
     const { error: e1 } = await supabase.from("profiles").update({ role: "vendeur" }).eq("id", userId);
     const { error: e2 } = e1
       ? { error: e1 }
-      : await supabase.from("shops").upsert({ id: userId, name: nomBoutique.trim() }, { onConflict: "id" });
+      : await supabase
+          .from("shops")
+          .upsert({ id: userId, name: nomBoutique.trim(), charte_acceptee_le: new Date().toISOString() }, { onConflict: "id" });
     setActivation(false);
     if (e2) {
       setErreur("Activation impossible : " + e2.message);
@@ -126,6 +133,15 @@ export default function VendeurPage() {
             <label htmlFor="nomBoutique" className="label">Nom de votre boutique</label>
             <input id="nomBoutique" type="text" maxLength={60} value={nomBoutique} onChange={(e) => setNomBoutique(e.target.value)} className="champ" placeholder="Ex. : Les Bougies de Léa" />
           </div>
+          <label className="flex items-start gap-3 text-sm text-stone-400 cursor-pointer">
+            <input type="checkbox" checked={charte} onChange={(e) => setCharte(e.target.checked)} className="mt-1 accent-cyan-400" />
+            <span>
+              J’accepte la{" "}
+              <a href="/charte" target="_blank" className="underline hover:text-cyan-400">charte des créateurs</a> et les{" "}
+              <a href="/conditions" target="_blank" className="underline hover:text-cyan-400">conditions générales</a> : je vends
+              mes propres créations, sans copies de marques, sans nourriture ni objets dangereux, et j’accepte la commission de 5 %.
+            </span>
+          </label>
           <button type="submit" disabled={activation} className="btn-or w-full">
             {activation ? "Activation…" : "Activer mon espace créateur"}
           </button>

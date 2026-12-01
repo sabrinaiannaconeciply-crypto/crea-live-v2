@@ -171,6 +171,12 @@ export default function PanierPage() {
                       ) : (
                         <span className="font-bold">{g.nom}</span>
                       )}
+                      {g.sellerId && shops[g.sellerId]?.statut_vendeur && (
+                        <span className="text-stone-400">
+                          {" "}
+                          · {shops[g.sellerId].statut_vendeur === "professionnel" ? "vendeur professionnel" : "vendeur particulier"}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <ul className="divide-y divide-white/10">

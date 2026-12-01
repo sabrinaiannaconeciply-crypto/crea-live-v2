@@ -38,6 +38,8 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
   const [retrait, setRetrait] = useState<boolean>(!!b.retrait_sur_place);
   const [adresseBoutique, setAdresseBoutique] = useState<string>(b.adresse_boutique || "");
   const [coverUrl, setCoverUrl] = useState(boutique?.cover_url || "");
+  const [statut, setStatut] = useState<string>(b.statut_vendeur || "");
+  const [numeroEntreprise, setNumeroEntreprise] = useState<string>(b.numero_entreprise || "");
   const [cover, setCover] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ texte: string; ok: boolean } | null>(null);
@@ -57,6 +59,14 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
     }
     if (retrait && adresseBoutique.trim().length < 8) {
       setMessage({ texte: "Pour le retrait sur place, indique l’adresse complète de ta boutique.", ok: false });
+      return;
+    }
+    if (!statut) {
+      setMessage({ texte: "Indique si tu vends en tant que particulier ou professionnel.", ok: false });
+      return;
+    }
+    if (statut === "professionnel" && numeroEntreprise.trim().length < 9) {
+      setMessage({ texte: "Indique ton numéro d’entreprise (BCE).", ok: false });
       return;
     }
     setSaving(true);
@@ -82,6 +92,8 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
           frais_domicile_cents: centsDomicile,
           retrait_sur_place: retrait,
           adresse_boutique: adresseBoutique.trim() || null,
+          statut_vendeur: statut,
+          numero_entreprise: statut === "professionnel" ? numeroEntreprise.trim() : null,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
@@ -172,6 +184,34 @@ export default function FicheBoutique({ userId, boutique, onSaved }: Props) {
           <label htmlFor="b-web" className="label">Site web</label>
           <input id="b-web" type="text" value={website} onChange={(e) => setWebsite(e.target.value)} className="champ" placeholder="www.monsite.be" />
         </div>
+      </div>
+
+      <div className="border-t border-white/10 pt-5 space-y-3">
+        <h3 className="font-serif uppercase text-xl text-cyan-400">Je vends en tant que… *</h3>
+        <p className="text-sm text-stone-400">Obligatoire : c’est affiché sur ta page, car les droits des clients en dépendent.</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {[
+            { v: "particulier", t: "Particulier", d: "Je n’ai pas de numéro d’entreprise." },
+            { v: "professionnel", t: "Professionnel", d: "J’ai un numéro d’entreprise (BCE)." },
+          ].map((o) => (
+            <label
+              key={o.v}
+              className={`border rounded-2xl p-4 cursor-pointer transition ${
+                statut === o.v ? "border-cyan-400 bg-cyan-400/10" : "border-white/10 hover:border-white/25"
+              }`}
+            >
+              <input type="radio" name="statut" value={o.v} checked={statut === o.v} onChange={() => setStatut(o.v)} className="sr-only" />
+              <p className={`font-bold ${statut === o.v ? "text-cyan-400" : "text-white"}`}>{o.t}</p>
+              <p className="text-xs text-stone-400">{o.d}</p>
+            </label>
+          ))}
+        </div>
+        {statut === "professionnel" && (
+          <div>
+            <label htmlFor="b-bce" className="label">Numéro d’entreprise (BCE)</label>
+            <input id="b-bce" type="text" value={numeroEntreprise} onChange={(e) => setNumeroEntreprise(e.target.value)} className="champ" placeholder="BE 0123.456.789" maxLength={20} />
+          </div>
+        )}
       </div>
 
       <div className="border-t border-white/10 pt-5 space-y-4">

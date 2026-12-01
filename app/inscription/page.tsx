@@ -51,6 +51,9 @@ export default function InscriptionPage() {
           role,
           full_name: fullName.trim(),
           shop_name: role === "vendeur" ? shopName.trim() : null,
+          // Trace de l'acceptation des règles (date)
+          cgu_acceptees_le: new Date().toISOString(),
+          ...(role === "vendeur" ? { charte_acceptee_le: new Date().toISOString() } : {}),
         },
       },
     });
@@ -148,8 +151,18 @@ export default function InscriptionPage() {
           <label className="flex items-start gap-3 text-sm text-stone-400 cursor-pointer">
             <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} className="mt-1 accent-cyan-400" />
             <span>
-              J’accepte les conditions d’utilisation
-              {role === "vendeur" ? " et la commission prélevée sur chaque vente" : ""}.
+              J’accepte les{" "}
+              <a href="/conditions" target="_blank" className="underline hover:text-cyan-400">conditions générales</a>
+              {role === "vendeur" ? (
+                <>
+                  , la{" "}
+                  <a href="/charte" target="_blank" className="underline hover:text-cyan-400">charte des créateurs</a> (pas de
+                  copies de marques, pas de nourriture, pas d’objets dangereux) et la commission de 5 % sur chaque vente
+                </>
+              ) : (
+                ""
+              )}
+              .
             </span>
           </label>
 
