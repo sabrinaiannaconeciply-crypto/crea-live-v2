@@ -22,6 +22,7 @@ type Props = {
 export default function AjoutPanier({ source, produit, compact }: Props) {
   const variantes = (produit.variantes || []).filter((v) => v && v.trim() !== "");
   const [choix, setChoix] = useState<string>(variantes.length === 1 ? variantes[0] : "");
+  const [quantite, setQuantite] = useState(1);
   const [retour, setRetour] = useState<{ texte: string; ok: boolean } | null>(null);
 
   const stock = typeof produit.stock === "number" ? produit.stock : null;
@@ -40,11 +41,12 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
       seller_id: produit.seller_id || null,
       stock_max: stock,
       supplement_port: produit.supplement_port_cents || 0,
+      quantite,
     });
     setRetour(
       ok
-        ? { texte: "Ajouté au panier ✓", ok: true }
-        : { texte: "Stock maximum atteint", ok: false }
+        ? { texte: quantite > 1 ? `${quantite} ajoutés au panier ✓` : "Ajouté au panier ✓", ok: true }
+        : { texte: stock !== null ? `Il n’en reste que ${stock} (panier compris)` : "Stock maximum atteint", ok: false }
     );
     setTimeout(() => setRetour(null), 2200);
   };
@@ -66,6 +68,33 @@ export default function AjoutPanier({ source, produit, compact }: Props) {
                 {v}
               </button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {!epuise && (
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] text-stone-500 uppercase tracking-wider">Quantité</span>
+          <div className="flex items-center border border-white/15 rounded-full">
+            <button
+              type="button"
+              onClick={() => setQuantite((q) => Math.max(1, q - 1))}
+              className="w-8 h-8 text-lg leading-none text-stone-300 hover:text-white disabled:opacity-30"
+              disabled={quantite <= 1}
+              aria-label="Une de moins"
+            >
+              −
+            </button>
+            <span className="w-7 text-center font-bold text-sm" aria-live="polite">{quantite}</span>
+            <button
+              type="button"
+              onClick={() => setQuantite((q) => (stock !== null ? Math.min(stock, q + 1) : Math.min(99, q + 1)))}
+              className="w-8 h-8 text-lg leading-none text-stone-300 hover:text-white disabled:opacity-30"
+              disabled={stock !== null ? quantite >= stock : quantite >= 99}
+              aria-label="Une de plus"
+            >
+              +
+            </button>
           </div>
         </div>
       )}
