@@ -1,0 +1,98 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0c0b0f}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:#0c0b0f url('mur-briques.svg') repeat;background-size:480px 240px}
+.voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,15,.45),rgba(12,11,15,.85))}
+.el{position:absolute;left:0;right:0;text-align:center;opacity:0;will-change:transform}
+.tag{font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:transparent;
+ background-image:linear-gradient(180deg,#E0F2FE 0%,#C7D2FE 55%,#DDD6FE 100%);-webkit-background-clip:text;background-clip:text;
+ -webkit-text-stroke:8px #0b0b0b;paint-order:stroke fill;filter:drop-shadow(8px 10px 0 #0b0b0b);line-height:1.12;padding-top:.08em}
+.rose{background-image:linear-gradient(180deg,#F9A8D4,#EC4899)}
+.cyan{background-image:linear-gradient(180deg,#A5F3FC,#22D3EE)}
+.vert{background-image:linear-gradient(180deg,#BBF7D0,#22C55E)}
+.sp{position:absolute;opacity:0}
+.raye{position:absolute;left:90px;right:90px;height:10px;border-radius:10px;background:linear-gradient(90deg,#22D3EE,#3B82F6,#8B5CF6,#EC4899,#22C55E);transform-origin:left;opacity:0}
+.carte{display:inline-block;background:rgba(21,20,26,.92);border-radius:40px;padding:34px 56px;margin:0 auto}
+.pill{display:inline-block;background:#22D3EE;color:#0b0b0b;font-weight:800;border-radius:999px}
+</style></head><body><div id="s">
+<img class="sp" id="sp1" src="splash-violet2.svg" style="left:-180px;top:-140px;width:760px">
+<img class="sp" id="sp2" src="splash-cyan2.svg" style="right:-200px;top:520px;width:720px">
+<img class="sp" id="sp3" src="splash-rose3.svg" style="left:-160px;bottom:-200px;width:720px">
+<img class="sp" id="sp4" src="splash-vert.svg" style="right:-180px;bottom:300px;width:560px">
+<div class="voile"></div>
+
+<!-- Scène 1 -->
+<div class="el tag" id="a1" style="top:640px;font-size:170px">Tu es<br>créateur ?</div>
+<div class="el tag rose" id="a2" style="top:1060px;font-size:150px">créatrice ?</div>
+
+<!-- Scène 2 -->
+<div class="el" id="b1" style="top:560px;font-size:76px;font-weight:800;color:#e7e5e4">Pas encore connu·e ?</div>
+<div class="el tag cyan" id="b2" style="top:760px;font-size:210px">Pas de<br>panique !</div>
+
+<!-- Scène 3 -->
+<div class="el" id="c1" style="top:520px;font-size:70px;font-weight:800;color:#e7e5e4">Viens sur</div>
+<div class="el" id="c2" style="top:700px"><div style="font-weight:800;font-size:58px;letter-spacing:.42em;color:#22D3EE">AVENUE DES</div>
+<div class="tag" style="font-size:230px;margin-top:30px">Créateurs</div></div>
+<div class="raye" id="c3" style="top:1130px"></div>
+
+<!-- Scène 4 -->
+<div class="el" id="d1" style="top:300px;font-size:72px;font-weight:800;line-height:1.2">Vends tes premières<br>créations</div>
+<div class="el tag vert" id="d2" style="top:520px;font-size:190px">gratuitement</div>
+<div class="el" id="d3" style="top:830px"><div class="carte" style="border:5px solid #22D3EE"><span style="font-family:Anton;font-size:140px;color:#22D3EE">0 €</span><div style="font-size:44px;font-weight:800">pour ouvrir ta boutique</div></div></div>
+<div class="el" id="d4" style="top:1200px"><div class="carte" style="border:5px solid #EC4899"><span style="font-family:Anton;font-size:140px;color:#F472B6">5 %</span><div style="font-size:44px;font-weight:800">seulement quand tu vends</div></div></div>
+<div class="el" id="d5" style="top:1570px"><div class="carte" style="border:5px solid #8B5CF6"><span style="font-family:Anton;font-size:110px;color:#A78BFA">0 %</span><div style="font-size:44px;font-weight:800">sur tes frais de port</div></div></div>
+
+<!-- Scène 5 -->
+<div class="el" id="e0" style="top:250px;font-size:72px;font-weight:800">Pas de pub. Pas de fake.</div>
+<div class="el" id="e1" style="top:420px">
+ <div style="margin:0 auto;width:520px;height:900px;border-radius:70px;border:14px solid #e7e5e4;background:linear-gradient(160deg,#1f1b2e,#2a1630);position:relative;overflow:hidden">
+  <img src="splash-rose3.svg" style="position:absolute;left:-80px;top:120px;width:520px;opacity:.55">
+  <img src="splash-cyan2.svg" style="position:absolute;right:-120px;bottom:40px;width:480px;opacity:.5">
+  <div id="rec" style="position:absolute;top:40px;left:40px;background:#dc2626;color:#fff;font-weight:800;font-size:34px;padding:10px 24px;border-radius:999px">● REC 0:12</div>
+  <div style="position:absolute;bottom:60px;left:0;right:0;text-align:center;font-weight:800;font-size:40px">Filmé par toi,<br>sur le site</div>
+ </div></div>
+<div class="el tag rose" id="e2" style="top:1400px;font-size:120px">Tu te filmes,<br>tu présentes</div>
+
+<!-- Scène 6 -->
+<div class="el" id="f1" style="top:430px"><div style="font-weight:800;font-size:52px;letter-spacing:.42em;color:#22D3EE">AVENUE DES</div>
+<div class="tag" style="font-size:210px;margin-top:30px">Créateurs</div></div>
+<div class="el" id="f2" style="top:880px;font-size:64px;font-weight:800;line-height:1.3">Le fait main, en vrai.<br><span style="color:#F9A8D4">Près de chez toi.</span></div>
+<div class="el" id="f3" style="top:1180px"><span class="pill" style="font-size:66px;padding:40px 80px">OUVRE TA BOUTIQUE ★</span></div>
+<div class="el" id="f4" style="top:1460px;font-size:52px;font-weight:700;color:#e7e5e4">[ton lien ici]</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x)=>Math.max(0,Math.min(1,x));
+const eo=(x)=>1-Math.pow(1-cl(x),3);
+const back=(x)=>{x=cl(x);const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+// apparition entre a et a+d, disparition à z
+function pop(id,t,a,z,mode,rot){const e=$(id);let o=0,s=1,y=0;
+ const p=(t-a)/0.45, q=(t-(z-0.3))/0.3;
+ if(t<a||t>z){e.style.opacity=0;return}
+ o=Math.min(eo(p),1-eo(q));
+ if(mode==='zoom'){s=0.4+0.6*back(p)}
+ else if(mode==='up'){y=120*(1-eo(p))}
+ else if(mode==='slam'){s=1.8-0.8*back(p)}
+ const sortie=eo(q); s*= (1-0.15*sortie);
+ e.style.opacity=o; e.style.transform=`translateY(${y}px) scale(${s}) rotate(${rot||0}deg)`;}
+function splash(t){const sets=[[0,4.1],[4,8.6],[8.5,13],[12.9,18.6],[18.5,23],[22.9,28]];
+ const cfg=[[1,1,0,0],[0,1,1,0],[1,0,0,1],[0,1,1,1],[1,0,1,0],[1,1,1,1]];
+ ['sp1','sp2','sp3','sp4'].forEach((id,k)=>{let o=0,s=1;sets.forEach(([a,z],i)=>{if(cfg[i][k]&&t>=a&&t<=z){const p=(t-a)/0.6;o=Math.max(o,Math.min(eo(p),1-eo((t-(z-0.4))/0.4))*0.85);s=0.6+0.4*back(p)+0.03*Math.sin(t*2+k)}});
+ $(id).style.opacity=o;$(id).style.transform=`scale(${s}) rotate(${(k%2?1:-1)*t*1.5}deg)`;});}
+function render(t){splash(t);
+ pop('a1',t,0.2,4.0,'zoom',-3); pop('a2',t,1.6,4.0,'slam',-4);
+ pop('b1',t,4.2,8.5,'up'); pop('b2',t,5.2,8.5,'slam',-3);
+ if(t>5.2&&t<6.2){const k=Math.sin(t*60)*12*(1-(t-5.2));$('b2').style.transform+=` translateX(${k}px)`;}
+ pop('c1',t,8.6,12.9,'up'); pop('c2',t,9.2,12.9,'zoom',-2);
+ const r=$('c3'); if(t>9.8&&t<12.9){r.style.opacity=Math.min(1,1-eo((t-12.6)/0.3));r.style.transform=`scaleX(${eo((t-9.8)/0.8)})`}else r.style.opacity=0;
+ pop('d1',t,13,18.5,'up'); pop('d2',t,13.6,18.5,'slam',-3);
+ pop('d3',t,14.8,18.5,'zoom'); pop('d4',t,15.8,18.5,'zoom'); pop('d5',t,16.8,18.5,'zoom');
+ pop('e0',t,18.6,22.9,'up'); pop('e1',t,19.0,22.9,'up'); pop('e2',t,20.2,22.9,'slam',-3);
+ $('rec').style.opacity=(Math.floor(t*2)%2)?1:0.35; $('rec').textContent='● REC 0:'+String(Math.floor(Math.max(0,t-19))+8).padStart(2,'0');
+ pop('f1',t,23,28,'zoom',-2); pop('f2',t,24,28,'up'); pop('f3',t,24.8,28,'slam');
+ if(t>25.6){const s=1+0.04*Math.sin((t-25.6)*6);$('f3').style.transform=`scale(${s})`;}
+ pop('f4',t,25.4,28,'up');
+}
+window.render=render; render(0);
+</script></body></html>
