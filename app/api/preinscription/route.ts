@@ -14,7 +14,7 @@ function cors(req: Request) {
   const o = req.headers.get("origin") || "";
   return {
     "Access-Control-Allow-Origin": ORIGINES.includes(o) ? o : ORIGINES[0],
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     Vary: "Origin",
   };
@@ -22,6 +22,17 @@ function cors(req: Request) {
 
 export async function OPTIONS(req: Request) {
   return new Response(null, { status: 204, headers: cors(req) });
+}
+
+// Décompte public des places Membres Fondateurs (aucune donnée personnelle).
+export async function GET(req: Request) {
+  const h = { ...cors(req), "Cache-Control": "public, s-maxage=20, stale-while-revalidate=60" };
+  const admin = supabaseAdmin();
+  if (!admin) return NextResponse.json({ ok: false }, { status: 503, headers: h });
+  const { count, error } = await admin.from("preinscriptions").select("numero", { count: "exact", head: true });
+  if (error) return NextResponse.json({ ok: false }, { status: 500, headers: h });
+  const inscrits = count || 0;
+  return NextResponse.json({ ok: true, places: PLACES_FONDATEURS, restantes: Math.max(0, PLACES_FONDATEURS - inscrits) }, { headers: h });
 }
 
 const net = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
